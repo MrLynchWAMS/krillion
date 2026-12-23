@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krillion: Science Dive</title>
+  <!-- Retro 8-bit Pixel Header Font + Crisp Monospace UI Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #073b66;
+      --bg-bottom: #031326;
+      --panel-bg: rgba(6, 27, 51, 0.88);
+      --panel-border: #1e6091;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #facc15;
+      --accent-mint: #34d399;
+      --accent-coral: #fb7185;
+      --accent-purple: #c084fc;
+      --text-main: #f0f9ff;
+      --text-dim: #94c5e8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Space Mono", monospace;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+      transition: background 0.9s ease;
+    }
+
+    /* Fullscreen Animated Ocean Background Canvas */
+    #ocean-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main Centered App Container */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pixel-font {
+      font-family: "Press Start 2P", cursive;
+      line-height: 1.4;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      padding: 2px 4px;
+      user-select: none;
+    }
+
+    .brand-title {
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+      text-shadow: 0 2px 0 #021122;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Retro Styled Game Buttons */
+    .btn {
+      font-family: "Space Mono", monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 2px solid #2b7cb3;
+      background: linear-gradient(180deg, #134a78 0%, #0b2f52 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #05192e, 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.14);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #05192e;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      font-size: 0.76rem;
+      padding: 7px 12px;
+      min-height: 36px;
+    }
+
+    .btn-gold {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #eab308 0%, #b45309 100%);
+      color: #0b192c;
+      box-shadow: 0 4px 0 #713f12, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-mint {
+      border-color: #6ee7b7;
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      color: #022c22;
+      box-shadow: 0 4px 0 #064e3b, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-cyan {
+      border-color: #7dd3fc;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #f0f9ff;
+      box-shadow: 0 4px 0 #0c4a6e, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-coral {
+      border-color: #fda4af;
+      background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+      color: #fff1f2;
+      box-shadow: 0 4px 0 #4c0519, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Glassmorphic Retro Panels */
+    .panel {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-banner {
+      text-align: center;
+      padding: 10px 6px 14px;
+    }
+
+    .hero-banner h1 {
+      font-size: clamp(1.1rem, 3.6vw, 1.7rem);
+      color: var(--accent-gold);
+      text-shadow: 0 3px 0 #031528;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner p {
+      font-size: 0.88rem;
+      color: var(--text-dim);
+      max-width: 660px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .mode-card {
+      background: rgba(4, 20, 38, 0.78);
+      border: 2px solid #1e5b88;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .mode-card h2 {
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+    }
+
+    .mode-card p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid #23618f;
+      background: #041426;
+      color: #ffffff;
+      font-family: "Space Mono", monospace;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(7, 36, 66, 0.9);
+      border: 1px solid #2874a6;
+      color: var(--text-main);
+    }
+
+    .relay-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.8);
+      color: #94a3b8;
+    }
+
+    .relay-pill.online {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .relay-pill.warn {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .teacher-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* Student-Only Join Card */
+    .student-join-wrap {
+      max-width: 480px;
+      margin: 16px auto 6px;
+    }
+
+    /* Gameplay Layout: Left Depth Gauge + Right Prompt Deck */
+    .play-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
+      .play-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Vertical Depth Gauge & Animated Submarine */
+    .depth-column {
+      background: linear-gradient(180deg, #0d5c91 0%, #073359 35%, #041b36 70%, #010814 100%);
+      border: 2px solid #246fa3;
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .depth-column {
+        min-height: 115px;
+        flex-direction: row;
+        padding: 10px 14px;
+      }
+    }
+
+    .depth-track {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .depth-line {
+      width: 4px;
+      height: 100%;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(125, 211, 252, 0.45) 0px,
+        rgba(125, 211, 252, 0.45) 6px,
+        transparent 6px,
+        transparent 14px
+      );
+      border-radius: 4px;
+    }
+
+    .sub-sprite {
+      position: absolute;
+      left: 50%;
+      top: 0%;
+      transform: translate(-50%, -10%);
+      transition: top 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.45));
+      animation: subBob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes subBob {
+      0%, 100% { transform: translate(-50%, -10%) rotate(-1.5deg); }
+      50% { transform: translate(-50%, -2%) rotate(1.5deg); }
+    }
+
+    @media (max-width: 640px) {
+      .depth-track {
+        display: none;
+      }
+    }
+
+    .depth-readout {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    /* Timer Bar */
+    .timer-wrap {
+      width: 100%;
+      height: 14px;
+      background: #041426;
+      border: 2px solid #1e5b88;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #34d399 0%, #38bdf8 100%);
+      transition: width 0.2s linear, background 0.3s ease;
+    }
+
+    .timer-bar.warn {
+      background: linear-gradient(90deg, #facc15 0%, #f97316 100%);
+    }
+
+    .timer-bar.danger {
+      background: linear-gradient(90deg, #fb7185 0%, #e11d48 100%);
+    }
+
+    .prompt-box {
+      background: rgba(3, 18, 36, 0.85);
+      border: 2px solid #2b7cb3;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 10px 0 14px;
+      text-align: center;
+    }
+
+    .prompt-text {
+      font-size: clamp(1rem, 2.5vw, 1.28rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.45;
+    }
+
+    .guess-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .guess-row input {
+      flex: 1 1 220px;
+      font-size: 1.05rem;
+    }
+
+    .feedback-msg {
+      min-height: 24px;
+      font-size: 0.84rem;
+      margin-top: 8px;
+      font-weight: 700;
+    }
+
+    .feedback-err {
+      color: var(--accent-coral);
+    }
+
+    .feedback-ok {
+      color: var(--accent-mint);
+    }
+
+    /* Round Reveal Card */
+    .reveal-card {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 14px;
+      border: 2px solid var(--accent-cyan);
+      background: rgba(5, 25, 48, 0.94);
+      text-align: center;
+      animation: popIn 0.35s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      border: 2px solid currentColor;
+    }
+
+    .krillion-hints {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+    }
+
+    /* Live Host Leaderboard */
+    .room-code-big {
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      letter-spacing: 8px;
+      color: var(--accent-gold);
+      background: #031528;
+      border: 2px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 10px 20px;
+      display: inline-block;
+      text-shadow: 0 3px 0 #713f12;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .lb-row {
+      background: rgba(3, 18, 36, 0.85);
+      border: 1px solid #225f8c;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .lb-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #041426;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .lb-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #facc15);
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    /* Dive Log Summary & Distribution Curve */
+    .dist-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: rgba(3, 18, 36, 0.85);
+      border: 1px solid #1e5b88;
+      border-radius: 12px;
+    }
+
+    .dist-bar {
+      position: relative;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #38bdf8 55%, #34d399 80%, #facc15 100%);
+      margin: 26px 0 10px;
+    }
+
+    .dist-marker {
+      position: absolute;
+      top: -24px;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .dist-marker.you {
+      background: #ffffff;
+      color: #021122;
+      z-index: 2;
+    }
+
+    .dist-marker.avg {
+      top: 26px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-dim);
+      border: 1px solid #38bdf8;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #1a4b73;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--accent-cyan);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+
+    /* IterātED Reporting Box */
+    .iterated-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid #34d399;
+    }
+
+    pre.payload-pre {
+      margin-top: 10px;
+      padding: 12px;
+      background: #020c18;
+      border: 1px solid #1e5b88;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 260px;
+    }
+
+    /* Studio Prompt Editor Cards */
+    .studio-prompt-card {
+      background: rgba(3, 18, 36, 0.85);
+      border: 1px solid #225f8c;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Retro Teacher Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 10, 22, 0.82);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #071c34;
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Non-blocking Toast Banner */
+    #toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 1200;
+      background: #06213d;
+      border: 2px solid var(--accent-cyan);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    #toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Ocean Bubbles & Particles Canvas -->
+  <canvas id="ocean-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="topbar">
+      <button class="brand-btn" id="btn-home-brand" type="button" title="Krillion: Science Dive">
+        <!-- Inline Pixel-Inspired Submarine SVG -->
+        <svg width="40" height="28" viewBox="0 0 40 28" fill="none" aria-hidden="true">
+          <rect x="16" y="3" width="8" height="6" rx="2" fill="#facc15" stroke="#021122" stroke-width="1.5"/>
+          <rect x="19" y="0" width="2" height="4" fill="#38bdf8"/>
+          <rect x="6" y="9" width="28" height="14" rx="7" fill="#facc15" stroke="#021122" stroke-width="1.8"/>
+          <circle cx="15" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+          <circle cx="24" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+          <path d="M2 12 L6 16 L2 20 Z" fill="#fb7185" stroke="#021122" stroke-width="1.2"/>
+        </svg>
+        <div>
+          <div class="brand-title pixel-font">KRILLION</div>
+          <div class="brand-sub">8th Grade Physical Science Dive</div>
+        </div>
+      </button>
+
+      <div class="top-controls">
+        <span class="teacher-badge hidden" id="badge-teacher-mode">★ TEACHER MODE</span>
+        <button class="btn btn-sm btn-gold hidden" id="btn-teacher-deck" type="button">Command Deck</button>
+        <button class="btn btn-sm btn-coral hidden" id="btn-teacher-lock" type="button">Lock / Student View</button>
+        <button class="btn btn-sm" id="btn-mute" type="button">🔊 Sound: ON</button>
+        <button class="btn btn-sm hidden" id="btn-exit-home" type="button">Exit</button>
+      </div>
+    </header>
+
+    <!-- ==================== TEACHER LOGIN MODAL (HIDDEN BY DEFAULT) ==================== -->
+    <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+      <form class="modal-card" id="teacher-login-form" autocomplete="off">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 id="teacher-modal-title" class="pixel-font" style="font-size: 0.85rem; color: var(--accent-gold);">TEACHER ACCESS</h2>
+          <button type="button" class="btn btn-sm" id="btn-modal-close">✕</button>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim);">
+          Authorized teacher login required to host live dives or edit science packs.
+        </p>
+        <div>
+          <label for="teacher-email-input">Teacher Email</label>
+          <input type="text" id="teacher-email-input" placeholder="klynch@mtps.us" required />
+        </div>
+        <div>
+          <label for="teacher-pass-input">Passcode</label>
+          <input type="password" id="teacher-pass-input" placeholder="Enter passcode..." required />
+        </div>
+        <div id="teacher-login-err" class="feedback-msg feedback-err" style="margin-top: 0;"></div>
+        <button type="submit" class="btn btn-gold">Unlock Command Deck</button>
+      </form>
+    </div>
+
+    <!-- ==================== VIEW 1: STUDENT-ONLY JOIN SCREEN ==================== -->
+    <main id="view-home">
+      <div class="panel">
+        <div class="hero-banner">
+          <h1 class="pixel-font">JOIN CLASS DIVE</h1>
+          <p>
+            7 prompts. 25 seconds each. Common answers barely sink your sub—rare physical science gems launch you into the Hadal Trench!
+            Watch out for <strong>"Too Clever"</strong> traps (15 pts).
+          </p>
+        </div>
+
+        <div class="student-join-wrap">
+          <form class="mode-card" id="student-join-form" autocomplete="off">
+            <h2 class="pixel-font" style="text-align: center;">ENTER DIVE BAY</h2>
+            <p style="text-align: center;">Enter your name and the 4-letter Room Code on the board to join your class.</p>
+            <div style="text-align: center;">
+              <span class="relay-pill" id="student-relay-pill">○ Connecting to IterātED...</span>
+            </div>
+            <div>
+              <label for="join-name">Student Name</label>
+              <input type="text" id="join-name" placeholder="e.g. Jordan K." maxlength="28" required />
+            </div>
+            <div>
+              <label for="join-code">4-Letter Class Room Code</label>
+              <input type="text" id="join-code" placeholder="e.g. ABCD" maxlength="4" required style="text-transform: uppercase; letter-spacing: 6px; font-weight: 700; text-align: center; font-size: 1.2rem;" />
+            </div>
+            <button type="submit" class="btn btn-gold pixel-font" id="btn-join-live" style="font-size: 0.85rem; padding: 14px;">JOIN CLASS DIVE</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 1B: TEACHER COMMAND DECK (RESTRICTED) ==================== -->
+    <section id="view-teacher" class="hidden">
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid #1e5b88; padding-bottom: 12px;">
+          <div>
+            <h2 class="pixel-font" style="color: var(--accent-gold); font-size: 1rem;">TEACHER COMMAND DECK</h2>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">
+              Authenticated as <strong style="color: var(--accent-cyan);">klynch@mtps.us</strong>
+            </p>
+            <div style="margin-top: 8px;">
+              <span class="relay-pill" id="teacher-relay-pill">○ Checking IterātED Firebase Relay...</span>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-coral" id="btn-deck-lock" type="button">Lock / Return to Student View</button>
+        </div>
+
+        <div class="mode-grid">
+          <!-- Host Live Class -->
+          <div class="mode-card">
+            <h2 class="pixel-font">1. HOST LIVE CLASS</h2>
+            <p>Projector View! Spin up a 4-letter room code synced through IterātED Firebase, track the live leaderboard, and export CSV results.</p>
+            <div>
+              <label for="host-pack">Select Pack to Host</label>
+              <select id="host-pack"></select>
+            </div>
+            <button class="btn btn-mint" id="btn-host-live" type="button">Create Live Room</button>
+          </div>
+
+          <!-- Teacher Category Studio -->
+          <div class="mode-card">
+            <h2 class="pixel-font">2. CATEGORY STUDIO</h2>
+            <p>Create or customize 7-prompt science packs, edit all 6 rarity tiers & aliases, and import/export JSON for GitHub Pages.</p>
+            <div style="font-size: 0.76rem; color: var(--text-dim);">
+              Tip: Load any repo JSON pack automatically via <code>?pack=my-pack.json</code>.
+            </div>
+            <button class="btn btn-cyan" id="btn-studio-open" type="button">Open Category Studio</button>
+          </div>
+
+          <!-- Teacher Preview Dive (Test Only) -->
+          <div class="mode-card">
+            <h2 class="pixel-font">3. TEACHER PREVIEW</h2>
+            <p>Test a science pack solo before class. Clearly badged as Teacher Preview and does not submit to IterātED or Firestore.</p>
+            <div>
+              <label for="preview-pack">Select Pack to Preview</label>
+              <select id="preview-pack"></select>
+            </div>
+            <button class="btn btn-gold" id="btn-start-preview" type="button">Launch Teacher Preview</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STUDENT GAMEPLAY (LIVE JOIN & TEACHER PREVIEW) ==================== -->
+    <section id="view-play" class="hidden">
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <span class="pill" id="play-round-pill">ROUND 1 / 7</span>
+            <span class="pill" id="play-pack-pill">Pack</span>
+          </div>
+          <span class="pill" id="play-score-pill" style="color: var(--accent-gold);">0 PTS (0 m)</span>
+        </div>
+
+        <div class="play-grid">
+          <!-- Left Submarine Depth Gauge -->
+          <aside class="depth-column" aria-label="Submarine Depth Gauge">
+            <div class="depth-readout" id="gauge-zone">Sunlight<br>Zone</div>
+            <div class="depth-track">
+              <div class="depth-line"></div>
+              <div class="sub-sprite" id="sub-sprite">
+                <svg width="56" height="38" viewBox="0 0 40 28" fill="none">
+                  <rect x="16" y="3" width="8" height="6" rx="2" fill="#facc15" stroke="#021122" stroke-width="1.5"/>
+                  <rect x="19" y="0" width="2" height="4" fill="#38bdf8"/>
+                  <rect x="6" y="9" width="28" height="14" rx="7" fill="#facc15" stroke="#021122" stroke-width="1.8"/>
+                  <circle cx="15" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+                  <circle cx="24" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+                  <path d="M2 12 L6 16 L2 20 Z" fill="#fb7185" stroke="#021122" stroke-width="1.2"/>
+                </svg>
+              </div>
+            </div>
+            <div class="depth-readout" id="gauge-meters">0 m</div>
+          </aside>
+
+          <!-- Right Prompt & Input Area -->
+          <div>
+            <!-- Live Waiting Lobby -->
+            <div id="live-wait-box" class="prompt-box hidden" style="padding: 36px 18px;">
+              <div class="pixel-font" style="color: var(--accent-gold); font-size: 0.95rem; margin-bottom: 12px;" id="live-wait-room">ROOM: ----</div>
+              <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6;" id="live-wait-msg">Connecting through IterātED relay...</p>
+            </div>
+
+            <!-- Active Prompt UI -->
+            <div id="active-prompt-area">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span style="color: var(--text-dim);">TIME REMAINING</span>
+                <span class="pixel-font" id="timer-text" style="color: var(--accent-mint); font-size: 0.85rem;">25s</span>
+              </div>
+              <div class="timer-wrap">
+                <div class="timer-bar" id="timer-bar"></div>
+              </div>
+
+              <div class="prompt-box">
+                <div class="prompt-text" id="prompt-text">Loading prompt...</div>
+              </div>
+
+              <form id="guess-form" class="guess-row" autocomplete="off">
+                <input type="text" id="guess-input" placeholder="Type your science answer & press Enter..." autocomplete="off" spellcheck="false" />
+                <button type="submit" class="btn btn-gold" id="btn-submit-guess">DIVE!</button>
+              </form>
+              <div id="guess-feedback" class="feedback-msg"></div>
+
+              <!-- Reveal Card After Accepted Guess or Timeout -->
+              <div id="reveal-card" class="reveal-card hidden">
+                <div id="reveal-tier-badge" class="tier-badge pixel-font">TIER</div>
+                <div id="reveal-answer-line" style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"></div>
+                <div id="reveal-points-line" style="font-size: 0.88rem; color: var(--accent-cyan);"></div>
+                <div id="reveal-krillion-hints" class="krillion-hints"></div>
+                <div style="margin-top: 16px;">
+                  <button class="btn btn-mint hidden" id="btn-next-round" type="button">Next Dive →</button>
+                  <div id="live-next-wait" style="font-size: 0.82rem; color: var(--text-dim);" class="hidden">
+                    Waiting for teacher to launch the next prompt...
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: TEACHER LIVE HOST PROJECTOR ==================== -->
+    <section id="view-host" class="hidden">
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #1e5b88; padding-bottom: 14px;">
+          <div>
+            <div class="pixel-font" style="font-size: 0.78rem; color: var(--accent-cyan); margin-bottom: 6px;">LIVE CLASS ROOM CODE</div>
+            <div class="room-code-big pixel-font" id="host-room-code">----</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 6px;" id="host-pack-title">Pack: ---</div>
+            <div style="font-size: 0.76rem; color: var(--accent-mint); margin-top: 4px;" id="host-status-msg">Creating room in IterātED Firebase...</div>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-gold" id="btn-host-start" type="button" disabled>Start Live Dive</button>
+            <button class="btn btn-cyan hidden" id="btn-host-next" type="button">Next Prompt →</button>
+            <button class="btn btn-mint btn-sm hidden" id="btn-host-csv" type="button">Export CSV</button>
+            <button class="btn btn-coral btn-sm" id="btn-host-close" type="button">End Room</button>
+          </div>
+        </div>
+
+        <!-- Active Host Prompt Banner -->
+        <div id="host-prompt-banner" class="prompt-box hidden" style="margin-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem;">
+            <span class="pill" id="host-round-label">ROUND 1 / 7</span>
+            <span class="pixel-font" id="host-timer-label" style="color: var(--accent-gold);">25s</span>
+          </div>
+          <div class="prompt-text" id="host-prompt-text">---</div>
+        </div>
+
+        <!-- Live Submarine Depth Leaderboard -->
+        <div style="margin-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="pixel-font" style="font-size: 0.78rem; color: var(--accent-mint);">LIVE SUBMARINE LEADERBOARD</h3>
+            <span class="pill" id="host-player-count">0 Divers Connected</span>
+          </div>
+          <div class="leaderboard-list" id="host-leaderboard">
+            <div style="text-align: center; color: var(--text-dim); padding: 24px; font-size: 0.86rem;">
+              Waiting for students to join with the 4-letter Room Code above...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: END-OF-RUN DIVE LOG ==================== -->
+    <section id="view-log" class="hidden">
+      <div class="panel">
+        <div style="text-align: center; margin-bottom: 16px;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase;">DIVE COMPLETE — OVERALL RANK</div>
+          <h2 class="pixel-font" id="log-rank-title" style="font-size: clamp(1.1rem, 3.5vw, 1.6rem); color: var(--accent-gold); margin: 8px 0;">One in a Krillion</h2>
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+            <div class="pill" id="log-total-score" style="font-size: 0.9rem; color: var(--accent-gold);">0 / 700 PTS</div>
+            <div class="pill" id="log-total-depth" style="font-size: 0.9rem;">0 m</div>
+            <div class="pill" id="log-zone-reached" style="font-size: 0.9rem; color: var(--accent-mint);">Sunlight Zone</div>
+            <div class="pill hidden" id="log-class-rank" style="font-size: 0.9rem; color: var(--accent-purple); border-color: rgba(192,132,252,0.5);">Class Rank: #1 / 1</div>
+          </div>
+        </div>
+
+        <!-- Distribution Comparison Bar -->
+        <div class="dist-wrap">
+          <div style="font-size: 0.78rem; color: var(--text-dim); text-align: center;" id="log-comparison-label">
+            Your Dive vs. Class Average
+          </div>
+          <div class="dist-bar">
+            <div class="dist-marker you" id="dist-you-marker" style="left: 50%;">YOU</div>
+            <div class="dist-marker avg" id="dist-avg-marker" style="left: 38%;">AVG</div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); margin-top: 24px;">
+            <span>0 pts (Surface)</span>
+            <span>350 pts (Midnight)</span>
+            <span>700 pts (Hadal Trench)</span>
+          </div>
+        </div>
+
+        <!-- Prompt-by-Prompt Breakdown Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Prompt</th>
+                <th>Your Guess</th>
+                <th>Tier</th>
+                <th>Score</th>
+                <th>100-pt Krillion Examples</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- IterātED Bridge Status & Payload Inspector -->
+        <div class="iterated-box" id="iterated-box">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+            <div style="font-size: 0.85rem; color: #6ee7b7; font-weight: 700;" id="iterated-status">
+              ✓ Progress Sent to IterātED
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-sm btn-mint" id="btn-resend-iterated" type="button">Resend Results</button>
+              <button class="btn btn-sm hidden" id="btn-toggle-payload" type="button">Preview Payload</button>
+            </div>
+          </div>
+          <pre id="iterated-payload-pre" class="payload-pre hidden"></pre>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
+          <button class="btn btn-gold hidden" id="btn-play-again" type="button">Preview Again</button>
+          <button class="btn" id="btn-log-home" type="button">Back to Join Screen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: TEACHER CATEGORY STUDIO ==================== -->
+    <section id="view-studio" class="hidden">
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+          <h2 class="pixel-font" style="font-size: 0.95rem; color: var(--accent-cyan);">TEACHER CATEGORY STUDIO</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-gold" id="btn-studio-new" type="button">+ New 7-Prompt Pack</button>
+            <button class="btn btn-sm btn-cyan" id="btn-studio-import" type="button">Import JSON</button>
+            <button class="btn btn-sm btn-mint" id="btn-studio-export" type="button">Export JSON</button>
+            <input type="file" id="studio-file-input" accept=".json" class="hidden" />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label for="studio-load-select">Load Existing Pack</label>
+            <select id="studio-load-select"></select>
+          </div>
+          <div>
+            <label for="studio-pack-title">Pack Title</label>
+            <input type="text" id="studio-pack-title" placeholder="e.g. Unit 4: Chemical Reactions" />
+          </div>
+        </div>
+
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 14px;">
+          Separate entries with commas. Add aliases with a vertical bar <code>|</code> (e.g., <code>Sodium|Na</code>).
+        </p>
+
+        <div id="studio-prompts-container"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn btn-coral btn-sm hidden" id="btn-studio-delete" type="button">Delete Custom Pack</button>
+          <button class="btn btn-mint" id="btn-studio-save" type="button">Save Pack to Browser</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 0. TEACHER ACCESS & PARENT ORIGIN CONFIGURATION (EDITABLE)
+     *************************************************************************/
+    const TEACHER_CONFIG = {
+      allowedEmail: "klynch@mtps.us",
+      passcode: "science8", // Change this anytime
+      parentOrigin: "https://custom.scienceclass.rocks",
+      allowedParentOrigins: [
+        "https://custom.scienceclass.rocks"
+        // Add your local dev origin here if testing locally (e.g. "http://localhost:5173")
+      ]
+    };
+
+    const TEACHER_SESSION_KEY = "krillion_teacher_unlocked_v1";
+    const CLIENT_ID_KEY = "krillion_client_id_v1";
+    const RELAY_TIMEOUT_MS = 8000;
+
+    let isTeacherUnlocked = false;
+    let activeParentOrigin = TEACHER_CONFIG.parentOrigin;
+    let relayReady = false;
+
+    function isAllowedOrigin(origin) {
+      return TEACHER_CONFIG.allowedParentOrigins.includes(origin);
+    }
+
+    function getClientPlayerId() {
+      let id = sessionStorage.getItem(CLIENT_ID_KEY);
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : ("stu-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
+        sessionStorage.setItem(CLIENT_ID_KEY, id);
+      }
+      return id;
+    }
+
+    /*************************************************************************
+     * 1. ITERĀTED SIMULATION BRIDGE (NO FIREBASE SDKs IN IFRAME!)
+     *************************************************************************/
+    function submitSimulation(simData = null) {
+      const message = { action: "SIM_COMPLETE" };
+      if (simData !== null && simData !== undefined) {
+        message.simData = simData;
+      }
+      const parentOrigin = activeParentOrigin || TEACHER_CONFIG.parentOrigin;
+      try {
+        window.parent.postMessage(message, parentOrigin);
+      } catch (err) {
+        console.warn("IterātED postMessage notice:", err);
+      }
+    }
+
+    function sendRelayMessage(payload) {
+      if (window.parent === window) return false;
+      const target = activeParentOrigin || TEACHER_CONFIG.parentOrigin;
+      try {
+        window.parent.postMessage(payload, target);
+        return true;
+      } catch (err) {
+        console.warn("Relay postMessage notice:", err);
+        return false;
+      }
+    }
+
+    function updateRelayBadges() {
+      const pills = [
+        document.getElementById("student-relay-pill"),
+        document.getElementById("teacher-relay-pill")
+      ];
+      pills.forEach(pill => {
+        if (!pill) return;
+        pill.classList.remove("online", "warn");
+        if (window.parent === window) {
+          pill.classList.add("warn");
+          pill.textContent = "○ Standalone Mode (Open inside IterātED for Live Class)";
+        } else if (relayReady) {
+          pill.classList.add("online");
+          pill.textContent = "● IterātED Live Relay Connected";
+        } else {
+          pill.textContent = "○ Waiting for IterātED relay...";
+        }
+      });
+    }
+
+    /*************************************************************************
+     * 2. RARITY TIERS & OCEAN ZONES CONFIGURATION
+     *************************************************************************/
+    const ROUND_SECONDS = 25;
+
+    const TIERS = {
+      0:   { name: "Miss",              points: 0,   depth: 0,    color: "#fb7185", bg: "rgba(251, 113, 133, 0.14)" },
+      10:  { name: "Plankton",          points: 10,  depth: 100,  color: "#94a3b8", bg: "rgba(148, 163, 184, 0.14)" },
+      15:  { name: "Too Clever",        points: 15,  depth: 150,  color: "#f97316", bg: "rgba(249, 115, 22, 0.16)"  },
+      30:  { name: "Schooler",          points: 30,  depth: 300,  color: "#38bdf8", bg: "rgba(56, 189, 248, 0.16)"  },
+      60:  { name: "Rare",              points: 60,  depth: 600,  color: "#34d399", bg: "rgba(52, 211, 153, 0.16)"  },
+      85:  { name: "Deep Cut",          points: 85,  depth: 850,  color: "#c084fc", bg: "rgba(192, 132, 252, 0.16)" },
+      100: { name: "One in a Krillion", points: 100, depth: 1000, color: "#facc15", bg: "rgba(250, 204, 21, 0.2)"   }
+    };
+
+    function getOceanZone(depthMeters) {
+      if (depthMeters < 1000) return "Sunlight Zone";
+      if (depthMeters < 2500) return "Twilight Zone";
+      if (depthMeters < 4000) return "Midnight Zone";
+      if (depthMeters < 5500) return "Abyssal Zone";
+      return "Hadal Trench";
+    }
+
+    function getOverallRank(score) {
+      if (score <= 150) return "Plankton";
+      if (score <= 275) return "Schooler";
+      if (score <= 375) return "Deep Diver";
+      if (score <= 449) return "Abyssal Ace";
+      return "One in a Krillion";
+    }
+
+    /*************************************************************************
+     * 3. PRE-LOADED 8TH GRADE PHYSICAL SCIENCE PACKS (3 PACKS = 21 PROMPTS)
+     * Format per tier: array of "Canonical|alias1|alias2"
+     *************************************************************************/
+    const BUILTIN_PACKS = [
+      {
+        id: "pack-matter-atoms",
+        title: "Matter, Atoms & Periodic Table",
+        builtin: true,
+        prompts: [
+          {
+            prompt: "Name an element on the Periodic Table.",
+            tiers: {
+              10:  ["Hydrogen|H", "Oxygen|O", "Carbon|C", "Gold|Au", "Silver|Ag", "Iron|Fe", "Helium|He"],
+              15:  ["Uranium|U", "Plutonium|Pu", "Einsteinium|Es", "Oganesson|Og", "Krypton|Kr", "Mercury|Hg"],
+              30:  ["Nitrogen|N", "Sodium|Na", "Chlorine|Cl", "Copper|Cu", "Aluminum|Aluminium|Al", "Calcium|Ca", "Neon|Ne", "Zinc|Zn", "Lead|Pb", "Potassium|K"],
+              60:  ["Magnesium|Mg", "Silicon|Si", "Phosphorus|P", "Sulfur|Sulphur|S", "Argon|Ar", "Titanium|Ti", "Nickel|Ni", "Cobalt|Co", "Tin|Sn", "Boron|B", "Fluorine|F", "Lithium|Li", "Iodine|I"],
+              85:  ["Beryllium|Be", "Scandium|Sc", "Vanadium|V", "Chromium|Cr", "Manganese|Mn", "Gallium|Ga", "Germanium|Ge", "Arsenic|As", "Selenium|Se", "Bromine|Br", "Strontium|Sr", "Tungsten|W", "Bismuth|Bi", "Antimony|Sb"],
+              100: ["Praseodymium|Pr", "Molybdenum|Mo", "Ruthenium|Ru", "Tellurium|Te", "Hafnium|Hf", "Tantalum|Ta", "Rhenium|Re", "Iridium|Ir", "Thallium|Tl", "Gadolinium|Gd", "Ytterbium|Yb", "Zirconium|Zr", "Niobium|Nb", "Indium|In"]
+            }
+          },
+          {
+            prompt: "Name a state of matter or a phase change.",
+            tiers: {
+              10:  ["Solid", "Liquid", "Gas", "Melting|Melt", "Freezing|Freeze", "Evaporation|Evaporating"],
+              15:  ["Plasma", "Bose-Einstein Condensate|BEC|Bose Einstein Condensate", "Sublimation|Subliming"],
+              30:  ["Condensation|Condensing", "Boiling|Boil", "Vaporization|Vaporizing"],
+              60:  ["Deposition", "Ionization", "Frost", "Steam|Water Vapor"],
+              85:  ["Deionization|Recombination", "Supercritical Fluid", "Solidification", "Liquefaction"],
+              100: ["Degenerate Matter", "Quark-Gluon Plasma|Quark Gluon Plasma", "Superfluid", "Time Crystal", "Fermionic Condensate", "Amorphous Solid"]
+            }
+          },
+          {
+            prompt: "Name a metal element.",
+            tiers: {
+              10:  ["Iron|Fe", "Gold|Au", "Silver|Ag", "Copper|Cu", "Aluminum|Aluminium|Al"],
+              15:  ["Mercury|Hg", "Titanium|Ti", "Platinum|Pt", "Uranium|U"],
+              30:  ["Zinc|Zn", "Nickel|Ni", "Tin|Sn", "Lead|Pb", "Sodium|Na", "Calcium|Ca", "Potassium|K", "Lithium|Li"],
+              60:  ["Magnesium|Mg", "Chromium|Cr", "Cobalt|Co", "Tungsten|W", "Manganese|Mn", "Barium|Ba", "Strontium|Sr"],
+              85:  ["Gallium|Ga", "Cadmium|Cd", "Bismuth|Bi", "Vanadium|V", "Beryllium|Be", "Cesium|Caesium|Cs", "Rubidium|Rb", "Palladium|Pd"],
+              100: ["Osmium|Os", "Rhodium|Rh", "Iridium|Ir", "Tantalum|Ta", "Hafnium|Hf", "Indium|In", "Molybdenum|Mo", "Scandium|Sc", "Zirconium|Zr", "Yttrium|Y"]
+            }
+          },
+          {
+            prompt: "Name a nonmetal or noble gas element.",
+            tiers: {
+              10:  ["Oxygen|O", "Hydrogen|H", "Carbon|C", "Helium|He", "Nitrogen|N"],
+              15:  ["Krypton|Kr", "Xenon|Xe", "Radon|Rn", "Oganesson|Og"],
+              30:  ["Neon|Ne", "Chlorine|Cl", "Argon|Ar", "Sulfur|Sulphur|S", "Fluorine|F"],
+              60:  ["Phosphorus|P", "Iodine|I", "Bromine|Br"],
+              85:  ["Selenium|Se", "Astatine|At"],
+              100: ["Tennessine|Ts", "Diatomic Nitrogen", "White Phosphorus", "Allotrope of Carbon|Fullerenes|Graphene"]
+            }
+          },
+          {
+            prompt: "Name a part of an atom or a term from atomic structure.",
+            tiers: {
+              10:  ["Proton|Protons", "Neutron|Neutrons", "Electron|Electrons", "Nucleus"],
+              15:  ["Quark|Quarks", "Higgs Boson|Boson", "Electron Cloud"],
+              30:  ["Valence Electron|Valence Electrons", "Energy Level|Energy Levels|Shell|Electron Shell", "Atomic Number", "Atomic Mass"],
+              60:  ["Isotope|Isotopes", "Ion|Ions", "Orbital|Orbitals", "Mass Number", "Cation", "Anion"],
+              85:  ["Gluon|Gluons", "Lepton|Leptons", "Bohr Model", "Octet Rule", "Strong Nuclear Force", "Nucleon"],
+              100: ["Fermion|Fermions", "Hadron|Hadrons", "Pauli Exclusion Principle", "Quantum Number", "Subshell", "Weak Nuclear Force", "Positron"]
+            }
+          },
+          {
+            prompt: "Name a physical or chemical property of matter.",
+            tiers: {
+              10:  ["Color|Colour", "Mass", "Volume", "Density", "Shape", "Size", "Temperature"],
+              15:  ["Flammability|Flammable", "Reactivity|Reactive", "Malleability|Malleable", "Ductility|Ductile"],
+              30:  ["Melting Point", "Boiling Point", "Solubility|Soluble", "Conductivity|Conductive", "Hardness", "Texture", "Odor|Smell", "Magnetism|Magnetic"],
+              60:  ["Luster|Lustre", "Viscosity", "pH|Acidity|Basicity", "Combustibility", "Toxicity|Toxic", "Freezing Point", "State of Matter"],
+              85:  ["Oxidation|Corrosion|Rusting", "Specific Heat|Heat Capacity", "Thermal Expansion", "Refractive Index", "Brittleness", "Elasticity"],
+              100: ["Enthalpy", "Pyrophoricity", "Tensile Strength", "Permeability", "Dielectric Constant", "Tarnishing", "Compressibility", "Opacity"]
+            }
+          },
+          {
+            prompt: "Name a common chemical compound or molecule.",
+            tiers: {
+              10:  ["Water|H2O", "Carbon Dioxide|CO2", "Salt|Table Salt|Sodium Chloride|NaCl", "Sugar|Glucose|Sucrose"],
+              15:  ["Hydrogen Peroxide|H2O2", "Methane|CH4", "Ammonia|NH3", "Baking Soda|Sodium Bicarbonate|NaHCO3"],
+              30:  ["Oxygen Gas|O2", "Carbon Monoxide|CO", "Vinegar|Acetic Acid", "Rust|Iron Oxide", "Ozone|O3", "Hydrochloric Acid|HCl"],
+              60:  ["Sulfuric Acid|H2SO4", "Calcium Carbonate|Chalk|CaCO3", "Ethanol|Alcohol", "Propane|C3H8", "Bleach|Sodium Hypochlorite", "Nitric Acid"],
+              85:  ["Potassium Permanganate", "Sodium Hydroxide|Lye|NaOH", "Magnesium Sulfate|Epsom Salt", "Silicon Dioxide|Quartz|SiO2", "Citric Acid", "Butane"],
+              100: ["Copper Sulfate|CuSO4", "Potassium Nitrate|KNO3", "Ammonium Nitrate", "Sodium Thiosulfate", "Calcium Chloride|CaCl2", "Barium Sulfate", "Phosphoric Acid"]
+            }
+          }
+        ]
+      },
+      {
+        id: "pack-forces-motion",
+        title: "Forces, Motion & Simple Machines",
+        builtin: true,
+        prompts: [
+          {
+            prompt: "Name a type of force in physics.",
+            tiers: {
+              10:  ["Gravity|Gravitational Force", "Friction", "Push", "Pull", "Magnetic Force|Magnetism"],
+              15:  ["Centripetal Force", "Centrifugal Force", "Normal Force", "Air Resistance|Drag"],
+              30:  ["Tension|Tension Force", "Applied Force", "Spring Force|Elastic Force", "Electric Force|Electrostatic Force", "Buoyant Force|Buoyancy"],
+              60:  ["Static Friction", "Kinetic Friction|Sliding Friction", "Rolling Friction", "Fluid Friction", "Lift", "Thrust", "Balanced Force", "Unbalanced Force"],
+              85:  ["Strong Nuclear Force", "Weak Nuclear Force", "Shear Force", "Compression Force", "Torsion Force", "Net Force"],
+              100: ["Coriolis Force", "Van der Waals Force", "Lorentz Force", "Casimir Force", "Tidal Force", "Restoring Force"]
+            }
+          },
+          {
+            prompt: "Name one of the 6 simple machines (or a specific everyday example of one).",
+            tiers: {
+              10:  ["Lever", "Pulley", "Wheel and Axle|Wheel", "Inclined Plane|Ramp", "Wedge", "Screw"],
+              15:  ["Seesaw|Teeter Totter", "Scissors", "Knife|Axe", "Stairs|Slide"],
+              30:  ["Crowbar", "Wheelbarrow", "Doorknob", "Bottle Opener", "Hammer", "Zipper", "Flagpole"],
+              60:  ["Tweezers", "Nutcracker", "Chisel", "Doorstop", "Corkscrew", "Jar Lid", "Block and Tackle", "Fixed Pulley", "Movable Pulley"],
+              85:  ["First Class Lever|1st Class Lever", "Second Class Lever|2nd Class Lever", "Third Class Lever|3rd Class Lever", "Archimedes Screw", "Windlass", "Capstan"],
+              100: ["Compound Pulley", "Differential Pulley", "Turnbuckle", "Leadscrew", "Pry Bar", "Stapler", "Tongs", "Broom"]
+            }
+          },
+          {
+            prompt: "Name a metric (SI) or physics unit of measurement.",
+            tiers: {
+              10:  ["Meter|Metre|m", "Gram|g", "Kilogram|kg", "Second|s", "Liter|Litre|L", "Newton|N"],
+              15:  ["Joule|J", "Watt|W", "Volt|V", "Hertz|Hz", "Light Year|Light-Year"],
+              30:  ["Centimeter|cm", "Millimeter|mm", "Kilometer|km", "Milliliter|mL", "Celsius|C", "Kelvin|K", "Ampere|Amp|A", "Ohm"],
+              60:  ["Pascal|Pa", "Meters per Second|m/s", "Meters per Second Squared|m/s2", "Coulomb|C", "Mole|mol", "Kilowatt|kW", "Decibel|dB"],
+              85:  ["Tesla|T", "Candela|cd", "Lumen|lm", "Lux|lx", "Farad|F", "Radian|rad", "Microgram", "Nanometer|nm"],
+              100: ["Weber|Wb", "Henry|H", "Sievert|Sv", "Becquerel|Bq", "Gray|Gy", "Steradian|sr", "Siemens|S", "Katal|kat"]
+            }
+          },
+          {
+            prompt: "Name a term related to motion or Newton's Laws.",
+            tiers: {
+              10:  ["Speed", "Velocity", "Acceleration", "Inertia", "Force", "Mass"],
+              15:  ["Momentum", "Action and Reaction|Action-Reaction", "F=ma|Force Equals Mass Times Acceleration"],
+              30:  ["Distance", "Displacement", "Reference Point", "Frame of Reference", "Deceleration", "Constant Speed", "Average Speed"],
+              60:  ["Terminal Velocity", "Free Fall", "Projectile Motion", "Vector", "Scalar", "Impulse", "Equilibrium"],
+              85:  ["Conservation of Momentum", "Trajectory", "Instantaneous Speed", "Uniform Motion", "Net Force", "Center of Mass"],
+              100: ["Angular Momentum", "Torque", "Jerk", "Kinematics", "Dynamics", "Moment of Inertia", "Elastic Collision", "Inelastic Collision"]
+            }
+          },
+          {
+            prompt: "Name a famous physicist, astronomer, or physical scientist.",
+            tiers: {
+              10:  ["Isaac Newton|Newton", "Albert Einstein|Einstein", "Galileo Galilei|Galileo", "Marie Curie|Curie"],
+              15:  ["Nikola Tesla|Tesla", "Stephen Hawking|Hawking", "Dmitri Mendeleev|Mendeleev", "Thomas Edison|Edison"],
+              30:  ["Archimedes", "Benjamin Franklin|Franklin", "Niels Bohr|Bohr", "Ernest Rutherford|Rutherford", "John Dalton|Dalton"],
+              60:  ["Michael Faraday|Faraday", "James Clerk Maxwell|Maxwell", "JJ Thomson|Thomson", "Robert Boyle|Boyle", "Blaise Pascal|Pascal", "Johannes Kepler|Kepler", "Richard Feynman|Feynman"],
+              85:  ["Rosalind Franklin", "Lise Meitner|Meitner", "Antoine Lavoisier|Lavoisier", "Robert Hooke|Hooke", "James Prescott Joule|Joule", "Heinrich Hertz|Hertz", "Georg Ohm|Ohm"],
+              100: ["Emmy Noether|Noether", "Chien-Shiung Wu|Wu", "Max Planck|Planck", "Werner Heisenberg|Heisenberg", "Erwin Schrodinger|Schrodinger", "Amedeo Avogadro|Avogadro", "Daniel Bernoulli|Bernoulli", "Alessandro Volta|Volta"]
+            }
+          },
+          {
+            prompt: "Name a piece of lab equipment used in physical science.",
+            tiers: {
+              10:  ["Beaker", "Test Tube", "Microscope", "Ruler|Meter Stick|Meterstick", "Scale|Balance", "Thermometer", "Goggles|Safety Goggles"],
+              15:  ["Bunsen Burner", "Erlenmeyer Flask|Flask", "Graduated Cylinder", "Pipette|Dropper"],
+              30:  ["Triple Beam Balance", "Spring Scale", "Stopwatch|Timer", "Funnel", "Tongs", "Petri Dish", "Magnet", "Hot Plate"],
+              60:  ["Electronic Balance|Digital Scale", "Stirring Rod|Glass Rod", "Ring Stand", "Wire Gauze", "Crucible", "Mortar and Pestle", "Test Tube Rack", "Forceps|Tweezers"],
+              85:  ["Burette|Buret", "Volumetric Flask", "Multimeter|Ammeter|Voltmeter", "Calorimeter", "Oscilloscope", "Vernier Caliper|Caliper", "Spectrometer"],
+              100: ["Buchner Funnel", "Desiccator", "Eudiometer", "Separatory Funnel", "Pycnometer", "Electroscope", "Barometer", "Anemometer"]
+            }
+          },
+          {
+            prompt: "Name a property or quantity you can graph on a motion graph.",
+            tiers: {
+              10:  ["Distance", "Time", "Speed", "Velocity", "Acceleration"],
+              15:  ["Slope", "Position", "Displacement"],
+              30:  ["X-Axis|Horizontal Axis", "Y-Axis|Vertical Axis", "Origin", "Constant Speed", "At Rest|Stopped"],
+              60:  ["Rate of Change", "Average Velocity", "Positive Acceleration", "Negative Acceleration|Deceleration", "Area Under the Curve"],
+              85:  ["Independent Variable", "Dependent Variable", "Line of Best Fit", "Linear Relationship", "Curved Line|Parabola"],
+              100: ["Instantaneous Velocity", "Tangent Line", "Secant Line", "Extrapolation", "Interpolation", "Phase Space"]
+            }
+          }
+        ]
+      },
+      {
+        id: "pack-energy-waves",
+        title: "Energy, Waves & Electricity",
+        builtin: true,
+        prompts: [
+          {
+            prompt: "Name a form or type of energy.",
+            tiers: {
+              10:  ["Kinetic Energy|Kinetic", "Potential Energy|Potential", "Thermal Energy|Heat Energy|Heat", "Light Energy|Light", "Sound Energy|Sound", "Electrical Energy|Electricity"],
+              15:  ["Nuclear Energy|Nuclear", "Chemical Energy|Chemical", "Solar Energy|Solar", "Mechanical Energy|Mechanical"],
+              30:  ["Gravitational Potential Energy|Gravitational", "Elastic Potential Energy|Elastic", "Radiant Energy|Radiant", "Electromagnetic Energy|Electromagnetic", "Wind Energy"],
+              60:  ["Magnetic Energy", "Hydroelectric Energy", "Geothermal Energy", "Biomass Energy", "Tidal Energy"],
+              85:  ["Acoustic Energy", "Ionization Energy", "Activation Energy", "Internal Energy", "Wave Energy"],
+              100: ["Dark Energy", "Zero-Point Energy|Zero Point Energy", "Binding Energy", "Rest Mass Energy", "Surface Energy", "Electrochemical Energy"]
+            }
+          },
+          {
+            prompt: "Name a type of wave on the Electromagnetic Spectrum (or a color of visible light).",
+            tiers: {
+              10:  ["Radio Wave|Radio Waves|Radio", "Microwave|Microwaves", "Infrared|IR", "Visible Light|Light", "Ultraviolet|UV", "X-Ray|X-Rays|Xray", "Gamma Ray|Gamma Rays|Gamma"],
+              15:  ["Red", "Blue", "Green", "Violet|Purple", "Yellow", "Orange"],
+              30:  ["Indigo", "Shortwave Radio", "FM Radio", "AM Radio", "Sunlight"],
+              60:  ["Near Infrared", "Far Infrared", "UVA", "UVB", "UVC", "Cyan", "Magenta"],
+              85:  ["Terahertz Wave|Terahertz", "Millimeter Wave", "Cosmic Ray", "Soft X-Ray", "Hard X-Ray"],
+              100: ["Extreme Ultraviolet|EUV", "Extremely Low Frequency|ELF", "Ultra High Frequency|UHF", "Very High Frequency|VHF", "Synchrotron Radiation", "Cherenkov Radiation"]
+            }
+          },
+          {
+            prompt: "Name a part or property of a wave.",
+            tiers: {
+              10:  ["Crest", "Trough", "Wavelength", "Amplitude", "Frequency"],
+              15:  ["Transverse Wave|Transverse", "Longitudinal Wave|Longitudinal", "Compression", "Rarefaction"],
+              30:  ["Medium", "Rest Position|Equilibrium|Baseline", "Wave Speed", "Pitch", "Volume|Loudness", "Vibration"],
+              60:  ["Period", "Node", "Antinode", "Reflection", "Refraction", "Diffraction", "Absorption", "Transmission"],
+              85:  ["Interference", "Constructive Interference", "Destructive Interference", "Resonance", "Doppler Effect", "Standing Wave", "Polarization"],
+              100: ["Phase Velocity", "Wavefront", "Harmonic|Overtone", "Superposition", "Dispersion", "Attenuation", "Beat Frequency"]
+            }
+          },
+          {
+            prompt: "Name an electrical conductor or an electrical insulator.",
+            tiers: {
+              10:  ["Copper", "Rubber", "Plastic", "Gold", "Silver", "Wood", "Glass", "Metal", "Water"],
+              15:  ["Salt Water|Saltwater", "Graphite|Carbon", "Aluminum|Aluminium", "Iron", "Steel"],
+              30:  ["Paper", "Air", "Cloth|Fabric", "Ceramic|Porcelain", "Brass", "Bronze", "Zinc", "Nickel", "Styrofoam|Foam"],
+              60:  ["Silicon", "Platinum", "Tungsten", "Oil", "Wax", "Leather", "Cork", "Pure Water|Distilled Water", "Tin", "Lead"],
+              85:  ["Mercury", "Mica", "Quartz", "Teflon", "Silicone", "Concrete", "Diamond", "Germanium", "Nichrome"],
+              100: ["Superconductor", "Bakelite", "Polyvinyl Chloride|PVC", "Porcelain", "Neoprene", "Electrolyte", "Saline", "Fiberglass"]
+            }
+          },
+          {
+            prompt: "Name a component found in an electrical circuit.",
+            tiers: {
+              10:  ["Battery|Cell", "Wire|Wires", "Light Bulb|Bulb|Lamp", "Switch"],
+              15:  ["Resistor", "LED|Light Emitting Diode", "Fuse", "Motor"],
+              30:  ["Power Source|Power Supply", "Buzzer", "Load", "Series Circuit", "Parallel Circuit", "Breaker|Circuit Breaker"],
+              60:  ["Capacitor", "Diode", "Transistor", "Voltmeter", "Ammeter", "Transformer", "Speaker", "Outlet"],
+              85:  ["Inductor", "Potentiometer", "Relay", "Solenoid", "Microchip|Integrated Circuit|IC", "Breadboard", "Ground"],
+              100: ["Thermistor", "Photoresistor|LDR", "Oscillator", "Rectifier", "Rheostat", "Galvanometer", "Zener Diode", "Varistor"]
+            }
+          },
+          {
+            prompt: "Name a term related to heat, thermal energy, or temperature.",
+            tiers: {
+              10:  ["Conduction", "Convection", "Radiation", "Heat", "Temperature", "Thermometer"],
+              15:  ["Absolute Zero", "Thermal Equilibrium", "Insulator", "Conductor"],
+              30:  ["Celsius", "Fahrenheit", "Kelvin", "Thermal Energy", "Specific Heat", "Boiling", "Freezing", "Melting"],
+              60:  ["Thermal Expansion", "Thermal Contraction", "Convection Current", "Calorie", "Joule", "Endothermic", "Exothermic"],
+              85:  ["Heat Capacity", "Latent Heat", "Thermodynamics", "Entropy", "Calorimeter", "Bimetallic Strip", "Greenhouse Effect"],
+              100: ["Enthalpy", "Thermal Conductivity", "Blackbody Radiation", "Adiabatic", "Isothermal", "Heat of Fusion", "Heat of Vaporization", "Triple Point"]
+            }
+          },
+          {
+            prompt: "Name a renewable or nonrenewable energy resource.",
+            tiers: {
+              10:  ["Solar|Sun|Sunlight", "Wind", "Coal", "Oil|Petroleum", "Natural Gas", "Water|Hydropower|Hydroelectric"],
+              15:  ["Nuclear|Uranium", "Geothermal", "Biomass", "Fossil Fuels|Fossil Fuel"],
+              30:  ["Wood", "Gasoline", "Diesel", "Propane", "Ethanol", "Tidal|Tidal Power", "Wave Power"],
+              60:  ["Biofuel|Biodiesel", "Hydrogen Fuel|Hydrogen", "Peat", "Kerosene", "Methane", "Photovoltaic"],
+              85:  ["Tar Sands|Oil Sands", "Shale Gas|Oil Shale", "Biogas", "Plutonium", "Thorium", "Pumped Hydro"],
+              100: ["Ocean Thermal Energy Conversion|OTEC", "Algae Biofuel", "Syngas", "Anthracite", "Lignite", "Bituminous Coal", "Fusion Power|Deuterium"]
+            }
+          }
+        ]
+      }
+    ];
+
+    /*************************************************************************
+     * 4. WEB AUDIO API 8-BIT SOUND ENGINE (ZERO EXTERNAL AUDIO URLS)
+     *************************************************************************/
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
+      }
+
+      function tone(freq, duration, type = "square", gainVal = 0.08, delay = 0) {
+        if (muted) return;
+        try {
+          ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) { /* Ignore autoplay restrictions */ }
+      }
+
+      return {
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        },
+        sonar() {
+          tone(780, 0.25, "sine", 0.1, 0);
+          tone(1040, 0.35, "sine", 0.06, 0.12);
+        },
+        tick() {
+          tone(520, 0.06, "square", 0.05, 0);
+        },
+        buzz() {
+          tone(160, 0.18, "sawtooth", 0.09, 0);
+          tone(125, 0.22, "sawtooth", 0.08, 0.1);
+        },
+        score(points) {
+          if (points === 0) {
+            this.buzz();
+            return;
+          }
+          if (points <= 15) {
+            tone(330, 0.12, "triangle", 0.1, 0);
+            tone(392, 0.16, "triangle", 0.1, 0.1);
+          } else if (points === 30) {
+            tone(440, 0.11, "square", 0.08, 0);
+            tone(554, 0.11, "square", 0.08, 0.09);
+            tone(659, 0.18, "square", 0.08, 0.18);
+          } else if (points === 60 || points === 85) {
+            [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, "square", 0.08, i * 0.07));
+          } else {
+            // One in a Krillion fanfare!
+            [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.16, "square", 0.09, i * 0.07));
+          }
+        }
+      };
+    })();
+
+    /*************************************************************************
+     * 5. FAST TEXT NORMALIZATION & FUZZY MATCHING ENGINE
+     *************************************************************************/
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (al === 0) return bl;
+      if (bl === 0) return al;
+      const dp = Array.from({ length: bl + 1 }, (_, i) => i);
+      for (let i = 1; i <= al; i++) {
+        let prev = i - 1;
+        dp[0] = i;
+        for (let j = 1; j <= bl; j++) {
+          const temp = dp[j];
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+          prev = temp;
+        }
+      }
+      return dp[bl];
+    }
+
+    function evaluateGuess(rawGuess, promptObj) {
+      const clean = normalizeText(rawGuess);
+      if (!clean) return null;
+
+      const variants = [clean];
+      if (clean.endsWith("s") && clean.length > 3) variants.push(clean.slice(0, -1));
+      else if (clean.length > 2) variants.push(clean + "s");
+
+      const tierKeys = [100, 85, 60, 30, 15, 10];
+      let bestMatch = null;
+
+      for (const pts of tierKeys) {
+        const list = promptObj.tiers[pts] || promptObj.tiers[String(pts)] || [];
+        for (const entry of list) {
+          const parts = entry.split("|").map(p => p.trim()).filter(Boolean);
+          const canonical = parts[0];
+          for (const alias of parts) {
+            const normAlias = normalizeText(alias);
+            if (!normAlias) continue;
+
+            if (variants.includes(normAlias)) {
+              return { canonical, points: pts, tier: TIERS[pts] };
+            }
+
+            const maxDist = normAlias.length >= 9 ? 2 : (normAlias.length >= 5 ? 1 : 0);
+            if (maxDist > 0 && Math.abs(clean.length - normAlias.length) <= maxDist) {
+              const dist = levenshtein(clean, normAlias);
+              if (dist <= maxDist) {
+                if (!bestMatch || dist < bestMatch.dist) {
+                  bestMatch = { canonical, points: pts, tier: TIERS[pts], dist };
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return bestMatch;
+    }
+
+    function getKrillionExamples(promptObj) {
+      const list = promptObj.tiers[100] || promptObj.tiers["100"] || [];
+      return list.slice(0, 4).map(e => e.split("|")[0].trim());
+    }
+
+    function sanitizePackForFirestore(pack) {
+      return {
+        id: String(pack.id || "pack-" + Date.now()),
+        title: String(pack.title || "Untitled Science Pack"),
+        prompts: (pack.prompts || []).map(p => {
+          const tiers = {};
+          [10, 15, 30, 60, 85, 100].forEach(pts => {
+            const arr = p.tiers[pts] || p.tiers[String(pts)] || [];
+            tiers[String(pts)] = arr.map(s => String(s).trim()).filter(Boolean);
+          });
+          return {
+            prompt: String(p.prompt || "").trim(),
+            tiers
+          };
+        })
+      };
+    }
+
+    /*************************************************************************
+     * 6. PACK STORAGE, URL ?pack= LOADER & DROPDOWNS
+     *************************************************************************/
+    const STORAGE_KEY = "krillion_custom_packs_v1";
+    let allPacks = [];
+
+    function loadCustomPacks() {
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(saved)) saved = [];
+      } catch (e) {
+        saved = [];
+      }
+      allPacks = [...BUILTIN_PACKS, ...saved];
+    }
+
+    function saveCustomPacksToStorage() {
+      const customOnly = allPacks.filter(p => !p.builtin);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+      } catch (e) {
+        showToast("Could not save to browser storage.");
+      }
+    }
+
+    function populatePackDropdowns() {
+      const selects = [
+        document.getElementById("preview-pack"),
+        document.getElementById("host-pack"),
+        document.getElementById("studio-load-select")
+      ];
+      selects.forEach(sel => {
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = "";
+        allPacks.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.title;
+          sel.appendChild(opt);
+        });
+        if (prev && allPacks.some(p => p.id === prev)) sel.value = prev;
+      });
+    }
+
+    async function checkUrlPackParam() {
+      const params = new URLSearchParams(window.location.search);
+      const packUrl = params.get("pack");
+      if (!packUrl) return;
+      try {
+        const res = await fetch(packUrl);
+        if (!res.ok) throw new Error("Pack fetch failed");
+        const data = await res.json();
+        if (data && data.title && Array.isArray(data.prompts) && data.prompts.length > 0) {
+          data.id = data.id || "url-pack-" + Date.now();
+          data.builtin = false;
+          allPacks.unshift(data);
+          populatePackDropdowns();
+          document.getElementById("host-pack").value = data.id;
+          document.getElementById("preview-pack").value = data.id;
+          showToast(`Loaded custom pack: ${data.title}`);
+        }
+      } catch (err) {
+        console.warn("Could not load ?pack= URL:", err);
+      }
+    }
+
+    /*************************************************************************
+     * 6B. RESTRICTED TEACHER AUTH & HIDDEN TRIGGERS
+     *************************************************************************/
+    function updateTeacherUI() {
+      document.getElementById("badge-teacher-mode").classList.toggle("hidden", !isTeacherUnlocked);
+      document.getElementById("btn-teacher-deck").classList.toggle("hidden", !isTeacherUnlocked);
+      document.getElementById("btn-teacher-lock").classList.toggle("hidden", !isTeacherUnlocked);
+      document.getElementById("btn-toggle-payload").classList.toggle("hidden", !isTeacherUnlocked);
+    }
+
+    function unlockTeacherMode(sourceLabel = "Login") {
+      isTeacherUnlocked = true;
+      sessionStorage.setItem(TEACHER_SESSION_KEY, "1");
+      updateTeacherUI();
+      closeTeacherModal();
+      switchView("view-teacher");
+      SoundFX.sonar();
+      showToast(`Teacher Command Deck unlocked (${sourceLabel}).`);
+    }
+
+    function lockTeacherMode() {
+      isTeacherUnlocked = false;
+      sessionStorage.removeItem(TEACHER_SESSION_KEY);
+      clearInterval(state.timerId);
+      leaveLiveRoom();
+      updateTeacherUI();
+      switchView("view-home");
+      showToast("Returned to Student View.");
+    }
+
+    function openTeacherModal() {
+      if (isTeacherUnlocked) {
+        switchView("view-teacher");
+        return;
+      }
+      document.getElementById("teacher-login-err").textContent = "";
+      document.getElementById("teacher-email-input").value = "";
+      document.getElementById("teacher-pass-input").value = "";
+      document.getElementById("teacher-modal").classList.remove("hidden");
+      document.getElementById("teacher-email-input").focus();
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacher-modal").classList.add("hidden");
+    }
+
+    function initTeacherTriggers() {
+      if (sessionStorage.getItem(TEACHER_SESSION_KEY) === "1") {
+        isTeacherUnlocked = true;
+        updateTeacherUI();
+      }
+
+      // Trigger 1: ?teacher=1 URL parameter
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("teacher") === "1") {
+        openTeacherModal();
+      }
+
+      // Trigger 2: 5 clicks on submarine brand within 3 seconds
+      let brandClicks = [];
+      document.getElementById("btn-home-brand").addEventListener("click", () => {
+        const now = Date.now();
+        brandClicks = brandClicks.filter(t => now - t < 3000);
+        brandClicks.push(now);
+        if (brandClicks.length >= 5) {
+          brandClicks = [];
+          openTeacherModal();
+        }
+      });
+
+      // Trigger 3: Ctrl+Shift+T or Cmd+Shift+T
+      window.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "t") {
+          e.preventDefault();
+          openTeacherModal();
+        }
+      });
+
+      // Modal form submit
+      document.getElementById("teacher-login-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const email = document.getElementById("teacher-email-input").value.trim().toLowerCase();
+        const pass = document.getElementById("teacher-pass-input").value;
+        if (email === TEACHER_CONFIG.allowedEmail.toLowerCase() && pass === TEACHER_CONFIG.passcode) {
+          unlockTeacherMode("Passcode");
+        } else {
+          SoundFX.buzz();
+          document.getElementById("teacher-login-err").textContent = "Invalid teacher email or passcode.";
+        }
+      });
+
+      document.getElementById("btn-modal-close").addEventListener("click", closeTeacherModal);
+    }
+
+    /*************************************************************************
+     * 7. UI HELPERS & BACKGROUND OCEAN CANVAS
+     *************************************************************************/
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove("show"), 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchView(viewId) {
+      ["view-home", "view-teacher", "view-play", "view-host", "view-log", "view-studio"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      document.getElementById("btn-exit-home").classList.toggle("hidden", viewId === "view-home" || viewId === "view-teacher");
+    }
+
+    function updateDepthVisuals(depthMeters) {
+      const pct = Math.max(0, Math.min(88, (depthMeters / 7000) * 88));
+      document.getElementById("sub-sprite").style.top = `${pct}%`;
+      document.getElementById("gauge-meters").textContent = `${depthMeters.toLocaleString()} m`;
+      document.getElementById("gauge-zone").innerHTML = getOceanZone(depthMeters).replace(" ", "<br>");
+
+      const ratio = Math.min(1, depthMeters / 6000);
+      const topR = Math.round(7 - ratio * 6);
+      const topG = Math.round(59 - ratio * 48);
+      const topB = Math.round(102 - ratio * 74);
+      document.documentElement.style.setProperty("--bg-top", `rgb(${topR}, ${topG}, ${topB})`);
+    }
+
+    function initOceanCanvas() {
+      const canvas = document.getElementById("ocean-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const bubbles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < 42; i++) {
+        bubbles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.5 + Math.random() * 4,
+          vy: 0.35 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.3,
+          alpha: 0.12 + Math.random() * 0.3
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        for (const b of bubbles) {
+          b.y -= b.vy;
+          b.x += b.vx;
+          if (b.y < -10) {
+            b.y = h + 10;
+            b.x = Math.random() * w;
+          }
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(125, 211, 252, ${b.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    /*************************************************************************
+     * 8. CORE GAMEPLAY ENGINE (LIVE JOIN & TEACHER PREVIEW)
+     *************************************************************************/
+    const state = {
+      mode: "live-join", // "preview" | "live-join" | "live-host"
+      studentName: "Diver",
+      roomCode: "",
+      sessionNonce: "",
+      myPlayerId: null,
+      pack: null,
+      roundIdx: 0,
+      lastSyncedRound: -1,
+      endGameHandled: false,
+      totalScore: 0,
+      totalDepth: 0,
+      roundActive: false,
+      timerId: null,
+      timeLeft: ROUND_SECONDS,
+      logEntries: [],
+      lastPayload: null,
+      classAverageScore: null,
+      classRank: null,
+      classSize: null
+    };
+
+    function startTeacherPreview() {
+      if (!isTeacherUnlocked) return;
+      const packId = document.getElementById("preview-pack").value;
+      const pack = allPacks.find(p => p.id === packId) || allPacks[0];
+
+      leaveLiveRoom();
+      state.mode = "preview";
+      state.studentName = "Teacher Preview";
+      state.roomCode = "PREVIEW";
+      state.pack = pack;
+      state.roundIdx = 0;
+      state.lastSyncedRound = -1;
+      state.endGameHandled = false;
+      state.totalScore = 0;
+      state.totalDepth = 0;
+      state.logEntries = [];
+      state.classAverageScore = null;
+      state.classRank = null;
+      state.classSize = null;
+
+      document.getElementById("live-wait-box").classList.add("hidden");
+      document.getElementById("active-prompt-area").classList.remove("hidden");
+      switchView("view-play");
+      updateDepthVisuals(0);
+      SoundFX.sonar();
+      startRound(0);
+    }
+
+    function recordSkippedRoundIfActive(label = "(Round Ended)") {
+      if (!state.roundActive || !state.pack) return;
+      clearInterval(state.timerId);
+      state.roundActive = false;
+      const promptObj = state.pack.prompts[state.roundIdx];
+      if (!promptObj) return;
+      const alreadyLogged = state.logEntries.some(e => e.round === state.roundIdx + 1);
+      if (alreadyLogged) return;
+      const entry = {
+        round: state.roundIdx + 1,
+        prompt: promptObj.prompt,
+        guess: label,
+        tier: TIERS[0].name,
+        points: 0,
+        depthMeters: 0,
+        examples: getKrillionExamples(promptObj)
+      };
+      state.logEntries.push(entry);
+    }
+
+    function startRound(idx) {
+      if (!state.pack || !state.pack.prompts[idx]) return;
+      clearInterval(state.timerId);
+      state.roundIdx = idx;
+      state.roundActive = true;
+      state.timeLeft = ROUND_SECONDS;
+
+      const promptObj = state.pack.prompts[idx];
+      document.getElementById("live-wait-box").classList.add("hidden");
+      document.getElementById("active-prompt-area").classList.remove("hidden");
+      document.getElementById("reveal-card").classList.add("hidden");
+
+      document.getElementById("play-round-pill").textContent = `ROUND ${idx + 1} / ${state.pack.prompts.length}`;
+      document.getElementById("play-pack-pill").textContent = state.mode === "preview" ? `★ PREVIEW: ${state.pack.title}` : state.pack.title;
+      document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
+      document.getElementById("prompt-text").textContent = promptObj.prompt;
+
+      const input = document.getElementById("guess-input");
+      const btn = document.getElementById("btn-submit-guess");
+      input.value = "";
+      input.disabled = false;
+      btn.disabled = false;
+      document.getElementById("guess-feedback").textContent = "";
+      input.focus();
+
+      updateTimerUI();
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerUI();
+        if (state.timeLeft <= 5 && state.timeLeft > 0) SoundFX.tick();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          finishRound(null, "(Time Expired)");
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (state.timeLeft / ROUND_SECONDS) * 100);
+      const bar = document.getElementById("timer-bar");
+      const txt = document.getElementById("timer-text");
+      bar.style.width = `${pct}%`;
+      txt.textContent = `${state.timeLeft}s`;
+      bar.classList.toggle("warn", state.timeLeft <= 10 && state.timeLeft > 5);
+      bar.classList.toggle("danger", state.timeLeft <= 5);
+      txt.style.color = state.timeLeft <= 5 ? "var(--accent-coral)" : (state.timeLeft <= 10 ? "var(--accent-gold)" : "var(--accent-mint)");
+    }
+
+    function handleGuessSubmit(e) {
+      e.preventDefault();
+      if (!state.roundActive) return;
+
+      const input = document.getElementById("guess-input");
+      const raw = input.value.trim();
+      const fb = document.getElementById("guess-feedback");
+      if (!raw) return;
+
+      const promptObj = state.pack.prompts[state.roundIdx];
+      const match = evaluateGuess(raw, promptObj);
+
+      if (!match) {
+        SoundFX.buzz();
+        fb.className = "feedback-msg feedback-err";
+        fb.textContent = `"${raw}" isn't in this category's database — try another guess!`;
+        input.select();
+        return;
+      }
+
+      clearInterval(state.timerId);
+      finishRound(match, raw);
+    }
+
+    function finishRound(match, rawGuess) {
+      state.roundActive = false;
+      document.getElementById("guess-input").disabled = true;
+      document.getElementById("btn-submit-guess").disabled = true;
+      document.getElementById("guess-feedback").textContent = "";
+
+      const promptObj = state.pack.prompts[state.roundIdx];
+      const tier = match ? match.tier : TIERS[0];
+      const pts = tier.points;
+      const depthAdded = tier.depth;
+      const displayAnswer = match ? match.canonical : rawGuess;
+
+      state.totalScore += pts;
+      state.totalDepth += depthAdded;
+      updateDepthVisuals(state.totalDepth);
+      SoundFX.score(pts);
+
+      document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
+
+      const examples = getKrillionExamples(promptObj);
+      const entry = {
+        round: state.roundIdx + 1,
+        prompt: promptObj.prompt,
+        guess: displayAnswer,
+        tier: tier.name,
+        points: pts,
+        depthMeters: depthAdded,
+        examples
+      };
+      state.logEntries.push(entry);
+
+      const badge = document.getElementById("reveal-tier-badge");
+      badge.textContent = tier.name.toUpperCase();
+      badge.style.color = tier.color;
+      badge.style.background = tier.bg;
+
+      document.getElementById("reveal-answer-line").textContent =
+        match ? `Accepted: "${match.canonical}"` : "No valid answer before time ran out.";
+      document.getElementById("reveal-points-line").textContent =
+        `+${pts} Points  •  Submarine descended +${depthAdded.toLocaleString()} m`;
+      document.getElementById("reveal-krillion-hints").innerHTML =
+        `<strong>100-pt "One in a Krillion" Examples:</strong> ${escapeHtml(examples.join(", "))}`;
+
+      const isLast = state.roundIdx >= state.pack.prompts.length - 1;
+      const nextBtn = document.getElementById("btn-next-round");
+      const liveWait = document.getElementById("live-next-wait");
+
+      if (state.mode === "preview") {
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = isLast ? "View Preview Log →" : "Next Dive →";
+        liveWait.classList.add("hidden");
+      } else {
+        nextBtn.classList.add("hidden");
+        liveWait.classList.remove("hidden");
+        liveWait.textContent = isLast ? "Dive complete! Waiting for teacher to finalize..." : "Waiting for teacher to launch the next prompt...";
+        sendStudentProgressToRelay(entry);
+      }
+
+      document.getElementById("reveal-card").classList.remove("hidden");
+    }
+
+    function showDiveLog() {
+      clearInterval(state.timerId);
+      switchView("view-log");
+
+      const rank = getOverallRank(state.totalScore);
+      const zone = getOceanZone(state.totalDepth);
+
+      document.getElementById("log-rank-title").textContent = rank;
+      document.getElementById("log-total-score").textContent = `${state.totalScore} / 700 PTS`;
+      document.getElementById("log-total-depth").textContent = `${state.totalDepth.toLocaleString()} m`;
+      document.getElementById("log-zone-reached").textContent = zone;
+
+      const classRankPill = document.getElementById("log-class-rank");
+      if (state.classRank && state.classSize) {
+        classRankPill.textContent = `Class Rank: #${state.classRank} / ${state.classSize}`;
+        classRankPill.classList.remove("hidden");
+      } else {
+        classRankPill.classList.add("hidden");
+      }
+
+      const youPct = Math.max(2, Math.min(98, (state.totalScore / 700) * 100));
+      const avgScore = state.classAverageScore !== null ? state.classAverageScore : 265;
+      const avgPct = Math.max(2, Math.min(98, (avgScore / 700) * 100));
+      document.getElementById("dist-you-marker").style.left = `${youPct}%`;
+      document.getElementById("dist-avg-marker").style.left = `${avgPct}%`;
+      document.getElementById("log-comparison-label").textContent =
+        state.classAverageScore !== null
+          ? `Your Dive vs. Class Avg (${Math.round(avgScore)} pts)`
+          : `Your Dive vs. 8th Grade Benchmark (${avgScore} pts)`;
+
+      const tbody = document.getElementById("log-table-body");
+      tbody.innerHTML = "";
+      state.logEntries.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.round}</td>
+          <td>${escapeHtml(item.prompt)}</td>
+          <td>${escapeHtml(item.guess)}</td>
+          <td><strong>${escapeHtml(item.tier)}</strong></td>
+          <td>+${item.points} pts<br><span style="color:var(--text-dim);font-size:0.72rem;">${item.depthMeters} m</span></td>
+          <td style="color:var(--accent-gold);">${escapeHtml(item.examples.join(", "))}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const isPreview = state.mode === "preview";
+      document.getElementById("btn-play-again").classList.toggle("hidden", !isPreview);
+      document.getElementById("iterated-box").classList.toggle("hidden", isPreview);
+
+      if (!isPreview) {
+        const simData = {
+          studentName: state.studentName,
+          roomCode: state.roomCode,
+          packTitle: state.pack ? state.pack.title : "",
+          totalScore: state.totalScore,
+          totalDepthMeters: state.totalDepth,
+          rankTitle: rank,
+          classRank: state.classRank || 1,
+          classSize: state.classSize || 1,
+          dataTable: state.logEntries.map(e => ({
+            round: e.round,
+            prompt: e.prompt,
+            guess: e.guess,
+            tier: e.tier,
+            points: e.points,
+            depthMeters: e.depthMeters
+          }))
+        };
+
+        state.lastPayload = simData;
+        document.getElementById("iterated-payload-pre").textContent = JSON.stringify(simData, null, 2);
+        submitSimulation(simData);
+        document.getElementById("iterated-status").textContent = "✓ Progress Sent to IterātED";
+      }
+    }
+
+    /*************************************************************************
+     * 9. LIVE CLASSROOM MULTIPLAYER (ITERĀTED FIREBASE POSTMESSAGE RELAY)
+     *************************************************************************/
+    let hostPlayers = []; // [{ id, name, score, depth, lastTier, lastRound }]
+    let hostRoundIdx = -1;
+    let hostGameEnded = false;
+    let hostTimerId = null;
+    let connectTimeoutId = null;
+
+    function clearConnectTimeout() {
+      if (connectTimeoutId) {
+        clearTimeout(connectTimeoutId);
+        connectTimeoutId = null;
+      }
+    }
+
+    function leaveLiveRoom() {
+      clearInterval(hostTimerId);
+      clearConnectTimeout();
+      if (state.roomCode && state.roomCode !== "PREVIEW") {
+        if (state.mode === "live-host") {
+          sendRelayMessage({ action: "KRILLION_HOST_CLOSE", roomCode: state.roomCode });
+        } else if (state.mode === "live-join") {
+          sendRelayMessage({ action: "KRILLION_STUDENT_LEAVE", roomCode: state.roomCode });
+        }
+      }
+      state.roomCode = "";
+      state.sessionNonce = "";
+      state.lastSyncedRound = -1;
+      state.endGameHandled = false;
+      hostPlayers = [];
+      hostRoundIdx = -1;
+      hostGameEnded = false;
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    // --- HOST (TEACHER) ---
+    function startHostLive() {
+      if (!isTeacherUnlocked) return;
+      if (window.parent === window) {
+        showToast("Open this page inside IterātED (custom.scienceclass.rocks) to host a live room.");
+        return;
+      }
+
+      leaveLiveRoom();
+
+      const packId = document.getElementById("host-pack").value;
+      const pack = allPacks.find(p => p.id === packId) || allPacks[0];
+      const cleanPack = sanitizePackForFirestore(pack);
+      const code = generateRoomCode();
+      const nonce = Date.now().toString(36);
+
+      state.mode = "live-host";
+      state.pack = cleanPack;
+      state.roomCode = code;
+      state.sessionNonce = nonce;
+      hostPlayers = [];
+      hostRoundIdx = -1;
+      hostGameEnded = false;
+
+      document.getElementById("host-pack-title").textContent = `Pack: ${cleanPack.title}`;
+      document.getElementById("host-room-code").textContent = code;
+      document.getElementById("host-status-msg").textContent = "Creating room in IterātED Firebase...";
+      document.getElementById("host-status-msg").style.color = "var(--accent-cyan)";
+      document.getElementById("host-prompt-banner").classList.add("hidden");
+      document.getElementById("btn-host-start").classList.remove("hidden");
+      document.getElementById("btn-host-start").disabled = true;
+      document.getElementById("btn-host-next").classList.add("hidden");
+      document.getElementById("btn-host-csv").classList.add("hidden");
+      renderHostLeaderboard();
+      switchView("view-host");
+
+      sendRelayMessage({
+        action: "KRILLION_HOST_CREATE",
+        roomCode: code,
+        sessionNonce: nonce,
+        pack: cleanPack
+      });
+
+      connectTimeoutId = setTimeout(() => {
+        document.getElementById("host-status-msg").textContent =
+          "No response from IterātED relay. Make sure custom.scienceclass.rocks has the Krillion relay handler installed.";
+        document.getElementById("host-status-msg").style.color = "var(--accent-coral)";
+        showToast("Timed out waiting for IterātED Firebase relay.");
+      }, RELAY_TIMEOUT_MS);
+    }
+
+    function hostLaunchRound(idx) {
+      if (!state.pack || !state.pack.prompts[idx]) return;
+      hostRoundIdx = idx;
+      const promptObj = state.pack.prompts[idx];
+
+      document.getElementById("btn-host-start").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-host-next");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = idx >= state.pack.prompts.length - 1 ? "Finish & Send Dive Logs" : "Next Prompt →";
+
+      document.getElementById("host-prompt-banner").classList.remove("hidden");
+      document.getElementById("host-round-label").textContent = `ROUND ${idx + 1} / ${state.pack.prompts.length}`;
+      document.getElementById("host-prompt-text").textContent = promptObj.prompt;
+      document.getElementById("host-status-msg").textContent = `Live • Round ${idx + 1} pushed to all student devices`;
+      document.getElementById("host-status-msg").style.color = "var(--accent-mint)";
+
+      sendRelayMessage({
+        action: "KRILLION_HOST_UPDATE",
+        roomCode: state.roomCode,
+        status: "playing",
+        currentRound: idx,
+        roundStartedAt: Date.now()
+      });
+
+      renderHostLeaderboard();
+      SoundFX.sonar();
+
+      clearInterval(hostTimerId);
+      let left = ROUND_SECONDS;
+      document.getElementById("host-timer-label").textContent = `${left}s`;
+      hostTimerId = setInterval(() => {
+        left -= 1;
+        document.getElementById("host-timer-label").textContent = left > 0 ? `${left}s` : "TIME!";
+        if (left <= 0) clearInterval(hostTimerId);
+      }, 1000);
+    }
+
+    function hostNextStep() {
+      if (hostRoundIdx < state.pack.prompts.length - 1) {
+        hostLaunchRound(hostRoundIdx + 1);
+      } else {
+        clearInterval(hostTimerId);
+        hostGameEnded = true;
+
+        const sorted = [...hostPlayers].sort((a, b) => (b.score - a.score) || String(a.name).localeCompare(String(b.name)));
+        const avg = sorted.length
+          ? Math.round((sorted.reduce((s, p) => s + (Number(p.score) || 0), 0) / sorted.length) * 10) / 10
+          : 0;
+
+        // Standard competition ranking (ties share rank)
+        const rankings = {};
+        sorted.forEach((p, i) => {
+          if (i > 0 && p.score === sorted[i - 1].score) {
+            rankings[p.id] = rankings[sorted[i - 1].id];
+          } else {
+            rankings[p.id] = i + 1;
+          }
+        });
+
+        sendRelayMessage({
+          action: "KRILLION_HOST_UPDATE",
+          roomCode: state.roomCode,
+          status: "ended",
+          classAverageScore: avg,
+          classSize: sorted.length,
+          rankings
+        });
+
+        document.getElementById("host-status-msg").textContent = `Dive Complete • Final Logs sent to ${sorted.length} diver${sorted.length === 1 ? "" : "s"}`;
+        document.getElementById("host-status-msg").style.color = "var(--accent-gold)";
+        document.getElementById("btn-host-next").classList.add("hidden");
+        document.getElementById("btn-host-csv").classList.remove("hidden");
+        renderHostLeaderboard();
+        showToast("Final Dive Logs sent to all student devices!");
+      }
+    }
+
+    function exportHostCsv() {
+      const players = [...hostPlayers].sort((a, b) => (b.score - a.score) || String(a.name).localeCompare(String(b.name)));
+      const rows = [["Rank", "Student Name", "Score", "Depth (m)", "Ocean Zone", "Overall Rank"]];
+      players.forEach((p, i) => {
+        const rank = (i > 0 && p.score === players[i - 1].score) ? rows[rows.length - 1][0] : (i + 1);
+        rows.push([
+          rank,
+          `"${String(p.name).replace(/"/g, '""')}"`,
+          p.score,
+          p.depth,
+          getOceanZone(p.depth),
+          getOverallRank(p.score)
+        ]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `krillion-${state.roomCode}-results.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported class leaderboard CSV!");
+    }
+
+    function renderHostLeaderboard() {
+      const list = document.getElementById("host-leaderboard");
+      const players = [...hostPlayers].sort((a, b) => (b.score - a.score) || String(a.name).localeCompare(String(b.name)));
+      document.getElementById("host-player-count").textContent = `${players.length} Diver${players.length === 1 ? "" : "s"} Connected`;
+
+      if (players.length === 0) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:24px;font-size:0.86rem;">Waiting for students to join with the 4-letter Room Code above...</div>`;
+        return;
+      }
+
+      list.innerHTML = "";
+      let prevRank = 1;
+      players.forEach((p, i) => {
+        const rank = (i > 0 && p.score === players[i - 1].score) ? prevRank : (i + 1);
+        prevRank = rank;
+        const score = Number(p.score) || 0;
+        const depth = Number(p.depth) || 0;
+        const pct = Math.min(100, Math.round((depth / 7000) * 100));
+
+        let statusText = "Ready";
+        if (hostGameEnded) {
+          statusText = p.lastTier || "Finished";
+        } else if (hostRoundIdx >= 0) {
+          statusText = (p.lastRound === hostRoundIdx + 1) ? (p.lastTier || "Submitted") : "Thinking...";
+        }
+
+        const row = document.createElement("div");
+        row.className = "lb-row";
+        row.innerHTML = `
+          <div class="lb-top">
+            <div><strong>#${rank} ${escapeHtml(p.name)}</strong> <span style="color:var(--text-dim);font-size:0.76rem;">(${escapeHtml(statusText)})</span></div>
+            <div style="color:var(--accent-gold);font-weight:700;">${score} pts • ${depth.toLocaleString()} m</div>
+          </div>
+          <div class="lb-bar-bg"><div class="lb-bar-fill" style="width:${Math.max(2, pct)}%;"></div></div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // --- STUDENT (LIVE JOIN) ---
+    function joinLiveClass(e) {
+      if (e) e.preventDefault();
+      const name = document.getElementById("join-name").value.trim() || "Student Diver";
+      const code = document.getElementById("join-code").value.trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast("Please enter a 4-letter Room Code.");
+        return;
+      }
+
+      leaveLiveRoom();
+      state.mode = "live-join";
+      state.studentName = name;
+      state.roomCode = code;
+      state.pack = null;
+      state.lastSyncedRound = -1;
+      state.endGameHandled = false;
+      state.totalScore = 0;
+      state.totalDepth = 0;
+      state.logEntries = [];
+      state.classAverageScore = null;
+      state.classRank = null;
+      state.classSize = null;
+
+      switchView("view-play");
+      updateDepthVisuals(0);
+      document.getElementById("active-prompt-area").classList.add("hidden");
+      document.getElementById("reveal-card").classList.add("hidden");
+      document.getElementById("live-wait-box").classList.remove("hidden");
+      document.getElementById("live-wait-room").textContent = `ROOM: ${code}`;
+
+      if (window.parent === window) {
+        document.getElementById("live-wait-msg").textContent =
+          "This activity must be opened inside IterātED (custom.scienceclass.rocks) to join a live class.";
+        return;
+      }
+
+      document.getElementById("live-wait-msg").textContent = "Connecting through IterātED relay...";
+
+      sendRelayMessage({
+        action: "KRILLION_STUDENT_JOIN",
+        roomCode: code,
+        studentName: name,
+        clientPlayerId: getClientPlayerId()
+      });
+
+      connectTimeoutId = setTimeout(() => {
+        document.getElementById("live-wait-msg").textContent =
+          "Timed out waiting for the IterātED relay. Make sure you're logged in to IterātED, check the room code, and try again.";
+      }, RELAY_TIMEOUT_MS);
+    }
+
+    function sendStudentProgressToRelay(entry) {
+      if (state.mode !== "live-join" || !state.roomCode) return;
+      sendRelayMessage({
+        action: "KRILLION_STUDENT_PROGRESS",
+        roomCode: state.roomCode,
+        sessionNonce: state.sessionNonce,
+        studentName: state.studentName,
+        clientPlayerId: getClientPlayerId(),
+        totalScore: state.totalScore,
+        totalDepth: state.totalDepth,
+        tier: entry.tier,
+        points: entry.points,
+        round: entry.round
+      });
+    }
+
+    function handleRoomStateUpdate(room) {
+      if (!room) return;
+      if (room.sessionNonce) state.sessionNonce = room.sessionNonce;
+      if (room.pack && !state.pack) {
+        state.pack = room.pack;
+        document.getElementById("play-pack-pill").textContent = room.pack.title;
+      }
+
+      if (room.status === "lobby") {
+        document.getElementById("live-wait-msg").textContent =
+          `Connected to "${state.pack ? state.pack.title : "Live Dive"}"! Waiting for teacher to launch...`;
+        return;
+      }
+
+      if (room.status === "playing" && typeof room.currentRound === "number" && room.currentRound >= 0) {
+        if (room.currentRound !== state.lastSyncedRound) {
+          recordSkippedRoundIfActive("(Round Advanced)");
+          state.lastSyncedRound = room.currentRound;
+          startRound(room.currentRound);
+        }
+        return;
+      }
+
+      if (room.status === "ended" && !state.endGameHandled) {
+        recordSkippedRoundIfActive("(Game Ended)");
+        state.endGameHandled = true;
+        state.classAverageScore = (typeof room.classAverageScore === "number") ? room.classAverageScore : null;
+        state.classSize = (typeof room.classSize === "number") ? room.classSize : null;
+        state.classRank = (room.rankings && state.myPlayerId && room.rankings[state.myPlayerId])
+          ? room.rankings[state.myPlayerId]
+          : null;
+        showDiveLog();
+      }
+    }
+
+    // --- UNIFIED PARENT MESSAGE LISTENER ---
+    function initParentRelayListener() {
+      window.addEventListener("message", event => {
+        if (!isAllowedOrigin(event.origin)) return;
+        const data = event.data;
+        if (!data || typeof data !== "object") return;
+
+        activeParentOrigin = event.origin;
+
+        // Legacy email auto-auth support
+        if (!data.action) {
+          const email = (data.email || (data.user && data.user.email) || "").trim().toLowerCase();
+          if (email && email === TEACHER_CONFIG.allowedEmail.toLowerCase() && !isTeacherUnlocked) {
+            unlockTeacherMode("IterātED Auth");
+          }
+          return;
+        }
+
+        if (data.action !== "KRILLION_SYNC") return;
+
+        switch (data.type) {
+          case "RELAY_READY": {
+            relayReady = true;
+            if (data.playerId) state.myPlayerId = data.playerId;
+            updateRelayBadges();
+            const email = String(data.userEmail || "").trim().toLowerCase();
+            if (email && email === TEACHER_CONFIG.allowedEmail.toLowerCase() && !isTeacherUnlocked) {
+              unlockTeacherMode("IterātED Auth");
+            }
+            break;
+          }
+
+          case "HOST_ROOM_READY": {
+            if (state.mode !== "live-host" || data.roomCode !== state.roomCode) return;
+            clearConnectTimeout();
+            relayReady = true;
+            updateRelayBadges();
+            document.getElementById("host-status-msg").textContent = "● Room open in Firebase — students can join now!";
+            document.getElementById("host-status-msg").style.color = "var(--accent-mint)";
+            document.getElementById("btn-host-start").disabled = false;
+            SoundFX.sonar();
+            showToast(`Live Room ${state.roomCode} is open!`);
+            break;
+          }
+
+          case "PLAYERS_UPDATE": {
+            if (state.mode !== "live-host" || data.roomCode !== state.roomCode) return;
+            hostPlayers = Array.isArray(data.players) ? data.players : [];
+            renderHostLeaderboard();
+            break;
+          }
+
+          case "ROOM_JOINED": {
+            if (state.mode !== "live-join" || data.roomCode !== state.roomCode) return;
+            clearConnectTimeout();
+            relayReady = true;
+            updateRelayBadges();
+            if (data.playerId) state.myPlayerId = data.playerId;
+            SoundFX.sonar();
+            handleRoomStateUpdate(data.room);
+            break;
+          }
+
+          case "ROOM_STATE": {
+            if (state.mode !== "live-join" || data.roomCode !== state.roomCode) return;
+            handleRoomStateUpdate(data.room);
+            break;
+          }
+
+          case "ROOM_ERROR": {
+            clearConnectTimeout();
+            const errMsg = data.message || "Could not connect to that room.";
+            if (state.mode === "live-join") {
+              document.getElementById("live-wait-msg").textContent = errMsg;
+            } else if (state.mode === "live-host") {
+              document.getElementById("host-status-msg").textContent = errMsg;
+              document.getElementById("host-status-msg").style.color = "var(--accent-coral)";
+            }
+            showToast(errMsg);
+            break;
+          }
+        }
+      });
+
+      // Ping parent immediately (and once more in case parent listener mounts asynchronously)
+      sendRelayMessage({ action: "KRILLION_PING" });
+      setTimeout(() => {
+        if (!relayReady) sendRelayMessage({ action: "KRILLION_PING" });
+      }, 1000);
+    }
+
+    /*************************************************************************
+     * 10. TEACHER CATEGORY STUDIO (CREATE, EDIT, IMPORT/EXPORT JSON)
+     *************************************************************************/
+    let studioEditingPack = null;
+
+    function openTeacherStudio() {
+      if (!isTeacherUnlocked) return;
+      switchView("view-studio");
+      const sel = document.getElementById("studio-load-select");
+      loadPackIntoStudio(sel.value || allPacks[0].id);
+    }
+
+    function loadPackIntoStudio(packId) {
+      const found = allPacks.find(p => p.id === packId) || allPacks[0];
+      studioEditingPack = JSON.parse(JSON.stringify(found));
+      document.getElementById("studio-pack-title").value = studioEditingPack.title;
+      document.getElementById("btn-studio-delete").classList.toggle("hidden", !!studioEditingPack.builtin);
+      renderStudioPrompts();
+    }
+
+    function createBlankPackInStudio() {
+      studioEditingPack = {
+        id: "custom-" + Date.now(),
+        title: "New Physical Science Pack",
+        builtin: false,
+        prompts: Array.from({ length: 7 }, (_, i) => ({
+          prompt: `Prompt ${i + 1}: Name a ...`,
+          tiers: { 10: [], 15: [], 30: [], 60: [], 85: [], 100: [] }
+        }))
+      };
+      document.getElementById("studio-pack-title").value = studioEditingPack.title;
+      document.getElementById("btn-studio-delete").classList.add("hidden");
+      renderStudioPrompts();
+      showToast("Created blank 7-prompt pack template.");
+    }
+
+    function renderStudioPrompts() {
+      const container = document.getElementById("studio-prompts-container");
+      container.innerHTML = "";
+      const tierMeta = [
+        [10, "Plankton (10 pts)"],
+        [15, "Too Clever (15 pts)"],
+        [30, "Schooler (30 pts)"],
+        [60, "Rare (60 pts)"],
+        [85, "Deep Cut (85 pts)"],
+        [100, "One in a Krillion (100 pts)"]
+      ];
+
+      studioEditingPack.prompts.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "studio-prompt-card";
+
+        let tiersHtml = "";
+        tierMeta.forEach(([pts, labelText]) => {
+          const val = (p.tiers[pts] || p.tiers[String(pts)] || []).join(", ");
+          tiersHtml += `
+            <div>
+              <label>${labelText}</label>
+              <textarea rows="2" data-pidx="${idx}" data-tier="${pts}">${escapeHtml(val)}</textarea>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <label>Prompt ${idx + 1}</label>
+          <input type="text" data-pidx="${idx}" data-field="prompt" value="${escapeHtml(p.prompt)}" />
+          <div class="tier-grid">${tiersHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function collectStudioPack() {
+      const title = document.getElementById("studio-pack-title").value.trim() || "Untitled Science Pack";
+      const isBuiltin = !!studioEditingPack.builtin;
+      const newPack = {
+        id: isBuiltin ? ("custom-" + Date.now()) : studioEditingPack.id,
+        title: isBuiltin ? (title.includes("(Custom)") ? title : `${title} (Custom)`) : title,
+        builtin: false,
+        prompts: studioEditingPack.prompts.map((p, idx) => {
+          const promptInput = document.querySelector(`input[data-pidx="${idx}"][data-field="prompt"]`);
+          const tiers = {};
+          [10, 15, 30, 60, 85, 100].forEach(pts => {
+            const ta = document.querySelector(`textarea[data-pidx="${idx}"][data-tier="${pts}"]`);
+            tiers[pts] = (ta ? ta.value : "")
+              .split(",")
+              .map(s => s.trim())
+              .filter(Boolean);
+          });
+          return {
+            prompt: promptInput ? promptInput.value.trim() : p.prompt,
+            tiers
+          };
+        })
+      };
+      return newPack;
+    }
+
+    function saveStudioPack() {
+      const pack = collectStudioPack();
+      const idx = allPacks.findIndex(p => p.id === pack.id);
+      if (idx >= 0) allPacks[idx] = pack;
+      else allPacks.push(pack);
+
+      saveCustomPacksToStorage();
+      populatePackDropdowns();
+      document.getElementById("studio-load-select").value = pack.id;
+      loadPackIntoStudio(pack.id);
+      showToast(`Saved "${pack.title}"!`);
+    }
+
+    function deleteStudioPack() {
+      if (!studioEditingPack || studioEditingPack.builtin) return;
+      allPacks = allPacks.filter(p => p.id !== studioEditingPack.id);
+      saveCustomPacksToStorage();
+      populatePackDropdowns();
+      loadPackIntoStudio(allPacks[0].id);
+      showToast("Custom pack deleted.");
+    }
+
+    function exportStudioJson() {
+      const pack = collectStudioPack();
+      const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${pack.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported pack JSON! Commit it to your GitHub repo to share.");
+    }
+
+    function handleImportJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data.title || !Array.isArray(data.prompts)) throw new Error("Invalid format");
+          data.id = "custom-" + Date.now();
+          data.builtin = false;
+          allPacks.push(data);
+          saveCustomPacksToStorage();
+          populatePackDropdowns();
+          document.getElementById("studio-load-select").value = data.id;
+          loadPackIntoStudio(data.id);
+          showToast(`Imported "${data.title}"!`);
+        } catch (err) {
+          showToast("Invalid JSON pack file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    /*************************************************************************
+     * 11. INITIALIZATION & EVENT WIRING
+     *************************************************************************/
+    window.onload = function () {
+      initOceanCanvas();
+      loadCustomPacks();
+      populatePackDropdowns();
+      checkUrlPackParam();
+      updateRelayBadges();
+      initTeacherTriggers();
+      initParentRelayListener();
+
+      document.getElementById("btn-mute").addEventListener("click", () => {
+        const muted = SoundFX.toggleMute();
+        document.getElementById("btn-mute").textContent = muted ? "🔇 Sound: OFF" : "🔊 Sound: ON";
+      });
+
+      const goHome = () => {
+        clearInterval(state.timerId);
+        leaveLiveRoom();
+        switchView(isTeacherUnlocked ? "view-teacher" : "view-home");
+      };
+      document.getElementById("btn-exit-home").addEventListener("click", goHome);
+      document.getElementById("btn-log-home").addEventListener("click", goHome);
+      document.getElementById("btn-host-close").addEventListener("click", goHome);
+
+      document.getElementById("btn-teacher-deck").addEventListener("click", () => {
+        if (isTeacherUnlocked) {
+          clearInterval(state.timerId);
+          leaveLiveRoom();
+          switchView("view-teacher");
+        }
+      });
+      document.getElementById("btn-teacher-lock").addEventListener("click", lockTeacherMode);
+      document.getElementById("btn-deck-lock").addEventListener("click", lockTeacherMode);
+
+      document.getElementById("student-join-form").addEventListener("submit", joinLiveClass);
+      document.getElementById("btn-start-preview").addEventListener("click", startTeacherPreview);
+      document.getElementById("btn-host-live").addEventListener("click", startHostLive);
+      document.getElementById("btn-studio-open").addEventListener("click", openTeacherStudio);
+
+      document.getElementById("guess-form").addEventListener("submit", handleGuessSubmit);
+      document.getElementById("btn-next-round").addEventListener("click", () => {
+        if (state.roundIdx < state.pack.prompts.length - 1) {
+          startRound(state.roundIdx + 1);
+        } else {
+          showDiveLog();
+        }
+      });
+
+      document.getElementById("btn-host-start").addEventListener("click", () => hostLaunchRound(0));
+      document.getElementById("btn-host-next").addEventListener("click", hostNextStep);
+      document.getElementById("btn-host-csv").addEventListener("click", exportHostCsv);
+
+      document.getElementById("btn-play-again").addEventListener("click", () => {
+        if (state.mode === "preview") startTeacherPreview();
+        else goHome();
+      });
+      document.getElementById("btn-resend-iterated").addEventListener("click", () => {
+        if (state.lastPayload) {
+          submitSimulation(state.lastPayload);
+          showToast("Resent Dive Log to IterātED!");
+        }
+      });
+      document.getElementById("btn-toggle-payload").addEventListener("click", () => {
+        document.getElementById("iterated-payload-pre").classList.toggle("hidden");
+      });
+
+      document.getElementById("studio-load-select").addEventListener("change", e => loadPackIntoStudio(e.target.value));
+      document.getElementById("btn-studio-new").addEventListener("click", createBlankPackInStudio);
+      document.getElementById("btn-studio-save").addEventListener("click", saveStudioPack);
+      document.getElementById("btn-studio-delete").addEventListener("click", deleteStudioPack);
+      document.getElementById("btn-studio-export").addEventListener("click", exportStudioJson);
+      document.getElementById("btn-studio-import").addEventListener("click", () => {
+        document.getElementById("studio-file-input").click();
+      });
+      document.getElementById("studio-file-input").addEventListener("change", handleImportJson);
+    };
+  </script>
+</body>
+</html>
