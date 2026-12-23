@@ -8,6 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Firebase (same project as IterātED; this page shares its origin, so it reuses the existing sign-in) -->
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-top: #073b66;
@@ -291,7 +295,7 @@
       color: var(--text-main);
     }
 
-    .relay-pill {
+    .conn-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -305,13 +309,13 @@
       color: #94a3b8;
     }
 
-    .relay-pill.online {
+    .conn-pill.online {
       border-color: #34d399;
       background: rgba(16, 185, 129, 0.14);
       color: #6ee7b7;
     }
 
-    .relay-pill.warn {
+    .conn-pill.warn {
       border-color: #f59e0b;
       background: rgba(245, 158, 11, 0.14);
       color: #fcd34d;
@@ -810,7 +814,7 @@
             <h2 class="pixel-font" style="text-align: center;">ENTER DIVE BAY</h2>
             <p style="text-align: center;">Enter your name and the 4-letter Room Code on the board to join your class.</p>
             <div style="text-align: center;">
-              <span class="relay-pill" id="student-relay-pill">○ Connecting to IterātED...</span>
+              <span class="conn-pill" id="student-conn-pill">○ Connecting to IterātED...</span>
             </div>
             <div>
               <label for="join-name">Student Name</label>
@@ -836,7 +840,7 @@
               Authenticated as <strong style="color: var(--accent-cyan);">klynch@mtps.us</strong>
             </p>
             <div style="margin-top: 8px;">
-              <span class="relay-pill" id="teacher-relay-pill">○ Checking IterātED Firebase Relay...</span>
+              <span class="conn-pill" id="teacher-conn-pill">○ Checking IterātED sign-in...</span>
             </div>
           </div>
           <button class="btn btn-sm btn-coral" id="btn-deck-lock" type="button">Lock / Return to Student View</button>
@@ -914,7 +918,7 @@
             <!-- Live Waiting Lobby -->
             <div id="live-wait-box" class="prompt-box hidden" style="padding: 36px 18px;">
               <div class="pixel-font" style="color: var(--accent-gold); font-size: 0.95rem; margin-bottom: 12px;" id="live-wait-room">ROOM: ----</div>
-              <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6;" id="live-wait-msg">Connecting through IterātED relay...</p>
+              <p style="color: var(--text-dim); font-size: 0.9rem; line-height: 1.6;" id="live-wait-msg">Connecting to the live room...</p>
             </div>
 
             <!-- Active Prompt UI -->
@@ -1112,68 +1116,208 @@
     const TEACHER_CONFIG = {
       allowedEmail: "klynch@mtps.us",
       passcode: "science8", // Change this anytime
-      parentOrigin: "https://custom.scienceclass.rocks",
-      allowedParentOrigins: [
-        "https://custom.scienceclass.rocks"
-        // Add your local dev origin here if testing locally (e.g. "http://localhost:5173")
-      ]
+      parentOrigin: "https://custom.scienceclass.rocks"
     };
 
     const TEACHER_SESSION_KEY = "krillion_teacher_unlocked_v1";
-    const CLIENT_ID_KEY = "krillion_client_id_v1";
-    const RELAY_TIMEOUT_MS = 8000;
+    const CONNECT_TIMEOUT_MS = 8000;
 
     let isTeacherUnlocked = false;
-    let activeParentOrigin = TEACHER_CONFIG.parentOrigin;
-    let relayReady = false;
-
-    function isAllowedOrigin(origin) {
-      return TEACHER_CONFIG.allowedParentOrigins.includes(origin);
-    }
-
-    function getClientPlayerId() {
-      let id = sessionStorage.getItem(CLIENT_ID_KEY);
-      if (!id) {
-        id = (window.crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : ("stu-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
-        sessionStorage.setItem(CLIENT_ID_KEY, id);
-      }
-      return id;
-    }
+    let currentUser = null;
 
     /*************************************************************************
-     * 1. ITERĀTED SIMULATION BRIDGE (NO FIREBASE SDKs IN IFRAME!)
+     * 1. ITERĀTED SIMULATION BRIDGE + LIVE ROOM BACKEND (FIRESTORE)
      *************************************************************************/
     function submitSimulation(simData = null) {
       const message = { action: "SIM_COMPLETE" };
       if (simData !== null && simData !== undefined) {
         message.simData = simData;
       }
-      const parentOrigin = activeParentOrigin || TEACHER_CONFIG.parentOrigin;
       try {
-        window.parent.postMessage(message, parentOrigin);
+        window.parent.postMessage(message, TEACHER_CONFIG.parentOrigin);
       } catch (err) {
         console.warn("IterātED postMessage notice:", err);
       }
     }
 
-    function sendRelayMessage(payload) {
-      if (window.parent === window) return false;
-      const target = activeParentOrigin || TEACHER_CONFIG.parentOrigin;
+    // This page never signs anyone in or out: the session belongs to IterātED.
+    let db = null;
+    let auth = null;
+    let authReady = Promise.resolve();
+    if (window.firebase) {
+      firebase.initializeApp({
+        apiKey: "AIzaSyBnw3xU5aOSExv6dx7Kr-k2pvCXzn_1UyY",
+        authDomain: "mrlynch-slides-app.firebaseapp.com",
+        projectId: "mrlynch-slides-app",
+        storageBucket: "mrlynch-slides-app.appspot.com",
+        messagingSenderId: "223179627035",
+        appId: "1:223179627035:web:ff0f538f3029d829c3f6be"
+      });
+      db = firebase.firestore();
+      auth = firebase.auth();
+    }
+
+    let unsubscribeRoom = null;
+    let liveSession = 0; // bumped on leave so late async results are ignored
+
+    function stopRoomListeners() {
+      liveSession += 1;
+      if (unsubscribeRoom) unsubscribeRoom();
+      unsubscribeRoom = null;
+    }
+
+    async function handleRoomRequest(msg) {
+      const roomCode = msg.roomCode;
+      const reply = data => handleRoomEvent({ roomCode, ...data });
+
+      if (msg.action === "KRILLION_HOST_CLOSE" || msg.action === "KRILLION_STUDENT_LEAVE") {
+        stopRoomListeners();
+        return;
+      }
+      if (msg.action === "KRILLION_HOST_CREATE" || msg.action === "KRILLION_STUDENT_JOIN") {
+        stopRoomListeners();
+      }
+      const session = liveSession;
+      const isStale = () => session !== liveSession;
+      const fail = err => {
+        if (isStale()) return;
+        console.error("Krillion live room error:", err);
+        reply({
+          type: "ROOM_ERROR",
+          message: err && err.code === "permission-denied"
+            ? "Permission denied. Check that you're signed in to IterātED with the right account."
+            : `Connection error: ${(err && err.message) || "Please try again."}`
+        });
+      };
+
       try {
-        window.parent.postMessage(payload, target);
-        return true;
+        await authReady;
+        if (isStale()) return;
+        if (!db || !currentUser) {
+          reply({ type: "ROOM_ERROR", message: "Please sign in to IterātED before using a live class." });
+          return;
+        }
+        const roomRef = db.collection("krillionRooms").doc(roomCode);
+        const serverTime = () => firebase.firestore.FieldValue.serverTimestamp();
+
+        switch (msg.action) {
+          case "KRILLION_HOST_CREATE": {
+            await roomRef.set({
+              roomCode,
+              sessionNonce: msg.sessionNonce,
+              status: "lobby",
+              currentRound: -1,
+              roundStartedAt: null,
+              pack: msg.pack,
+              classAverageScore: null,
+              classSize: 0,
+              rankings: {},
+              createdBy: currentUser.uid,
+              createdAt: serverTime(),
+              updatedAt: serverTime()
+            });
+            if (isStale()) return;
+            reply({ type: "HOST_ROOM_READY" });
+            unsubscribeRoom = roomRef.collection("players").onSnapshot(snapshot => {
+              const players = [];
+              snapshot.forEach(doc => {
+                const d = doc.data();
+                if (d.sessionNonce !== msg.sessionNonce) return;
+                players.push({
+                  id: doc.id,
+                  name: d.name || "Diver",
+                  score: Number(d.score) || 0,
+                  depth: Number(d.depth) || 0,
+                  lastTier: d.lastTier || "Ready",
+                  lastRound: Number(d.lastRound) || 0
+                });
+              });
+              reply({ type: "PLAYERS_UPDATE", players });
+            }, fail);
+            break;
+          }
+
+          case "KRILLION_HOST_UPDATE": {
+            const { action, roomCode: _code, ...patch } = msg;
+            await roomRef.update({ ...patch, updatedAt: serverTime() });
+            break;
+          }
+
+          case "KRILLION_STUDENT_JOIN": {
+            const roomSnap = await roomRef.get();
+            if (isStale()) return;
+            if (!roomSnap.exists) {
+              reply({ type: "ROOM_ERROR", message: `Room "${roomCode}" not found. Check the 4 letters on the board and try again.` });
+              return;
+            }
+            const sessionNonce = roomSnap.data().sessionNonce;
+            const playerRef = roomRef.collection("players").doc(currentUser.uid);
+            const playerSnap = await playerRef.get();
+            if (isStale()) return;
+
+            // Rejoining the same game keeps the earlier score
+            let saved = playerSnap.exists ? playerSnap.data() : null;
+            if (saved && saved.sessionNonce !== sessionNonce) saved = null;
+            if (saved) {
+              await playerRef.update({ name: msg.studentName, updatedAt: serverTime() });
+            } else {
+              await playerRef.set({
+                name: msg.studentName,
+                sessionNonce,
+                score: 0,
+                depth: 0,
+                lastTier: "Ready",
+                lastRound: 0,
+                log: [],
+                updatedAt: serverTime()
+              });
+            }
+            if (isStale()) return;
+
+            let firstSnapshot = true;
+            unsubscribeRoom = roomRef.onSnapshot(snap => {
+              if (!snap.exists) {
+                reply({ type: "ROOM_ERROR", message: "The teacher closed this room." });
+                return;
+              }
+              reply({
+                type: firstSnapshot ? "ROOM_JOINED" : "ROOM_STATE",
+                playerId: currentUser.uid,
+                saved,
+                room: snap.data()
+              });
+              firstSnapshot = false;
+            }, fail);
+            break;
+          }
+
+          case "KRILLION_STUDENT_PROGRESS": {
+            await roomRef.collection("players").doc(currentUser.uid).update({
+              score: msg.totalScore,
+              depth: msg.totalDepth,
+              lastTier: `${msg.tier} (+${msg.points})`,
+              lastRound: msg.round,
+              log: msg.log,
+              updatedAt: serverTime()
+            });
+            break;
+          }
+        }
       } catch (err) {
-        console.warn("Relay postMessage notice:", err);
-        return false;
+        fail(err);
       }
     }
 
-    function updateRelayBadges() {
+    function sendRoomRequest(payload) {
+      if (window.parent === window) return false;
+      handleRoomRequest(payload);
+      return true;
+    }
+
+    function updateConnectionBadges() {
       const pills = [
-        document.getElementById("student-relay-pill"),
-        document.getElementById("teacher-relay-pill")
+        document.getElementById("student-conn-pill"),
+        document.getElementById("teacher-conn-pill")
       ];
       pills.forEach(pill => {
         if (!pill) return;
@@ -1181,11 +1325,12 @@
         if (window.parent === window) {
           pill.classList.add("warn");
           pill.textContent = "○ Standalone Mode (Open inside IterātED for Live Class)";
-        } else if (relayReady) {
+        } else if (currentUser) {
           pill.classList.add("online");
-          pill.textContent = "● IterātED Live Relay Connected";
+          pill.textContent = "● Live Class Ready";
         } else {
-          pill.textContent = "○ Waiting for IterātED relay...";
+          pill.classList.add("warn");
+          pill.textContent = db ? "○ Sign in to IterātED for Live Class" : "○ Could not load Firebase";
         }
       });
     }
@@ -2090,7 +2235,7 @@
         nextBtn.classList.add("hidden");
         liveWait.classList.remove("hidden");
         liveWait.textContent = isLast ? "Dive complete! Waiting for teacher to finalize..." : "Waiting for teacher to launch the next prompt...";
-        sendStudentProgressToRelay(entry);
+        sendStudentProgress(entry);
       }
 
       document.getElementById("reveal-card").classList.remove("hidden");
@@ -2193,9 +2338,9 @@
       clearConnectTimeout();
       if (state.roomCode && state.roomCode !== "PREVIEW") {
         if (state.mode === "live-host") {
-          sendRelayMessage({ action: "KRILLION_HOST_CLOSE", roomCode: state.roomCode });
+          sendRoomRequest({ action: "KRILLION_HOST_CLOSE", roomCode: state.roomCode });
         } else if (state.mode === "live-join") {
-          sendRelayMessage({ action: "KRILLION_STUDENT_LEAVE", roomCode: state.roomCode });
+          sendRoomRequest({ action: "KRILLION_STUDENT_LEAVE", roomCode: state.roomCode });
         }
       }
       state.roomCode = "";
@@ -2250,7 +2395,7 @@
       renderHostLeaderboard();
       switchView("view-host");
 
-      sendRelayMessage({
+      sendRoomRequest({
         action: "KRILLION_HOST_CREATE",
         roomCode: code,
         sessionNonce: nonce,
@@ -2259,10 +2404,10 @@
 
       connectTimeoutId = setTimeout(() => {
         document.getElementById("host-status-msg").textContent =
-          "No response from IterātED relay. Make sure custom.scienceclass.rocks has the Krillion relay handler installed.";
+          "No response from Firebase. Check your connection and try again.";
         document.getElementById("host-status-msg").style.color = "var(--accent-coral)";
-        showToast("Timed out waiting for IterātED Firebase relay.");
-      }, RELAY_TIMEOUT_MS);
+        showToast("Timed out creating the live room.");
+      }, CONNECT_TIMEOUT_MS);
     }
 
     function hostLaunchRound(idx) {
@@ -2281,7 +2426,7 @@
       document.getElementById("host-status-msg").textContent = `Live • Round ${idx + 1} pushed to all student devices`;
       document.getElementById("host-status-msg").style.color = "var(--accent-mint)";
 
-      sendRelayMessage({
+      sendRoomRequest({
         action: "KRILLION_HOST_UPDATE",
         roomCode: state.roomCode,
         status: "playing",
@@ -2324,7 +2469,7 @@
           }
         });
 
-        sendRelayMessage({
+        sendRoomRequest({
           action: "KRILLION_HOST_UPDATE",
           roomCode: state.roomCode,
           status: "ended",
@@ -2443,34 +2588,31 @@
         return;
       }
 
-      document.getElementById("live-wait-msg").textContent = "Connecting through IterātED relay...";
+      document.getElementById("live-wait-msg").textContent = "Connecting to the live room...";
 
-      sendRelayMessage({
+      sendRoomRequest({
         action: "KRILLION_STUDENT_JOIN",
         roomCode: code,
-        studentName: name,
-        clientPlayerId: getClientPlayerId()
+        studentName: name
       });
 
       connectTimeoutId = setTimeout(() => {
         document.getElementById("live-wait-msg").textContent =
-          "Timed out waiting for the IterātED relay. Make sure you're logged in to IterātED, check the room code, and try again.";
-      }, RELAY_TIMEOUT_MS);
+          "Timed out joining. Make sure you're logged in to IterātED, check the room code, and try again.";
+      }, CONNECT_TIMEOUT_MS);
     }
 
-    function sendStudentProgressToRelay(entry) {
+    function sendStudentProgress(entry) {
       if (state.mode !== "live-join" || !state.roomCode) return;
-      sendRelayMessage({
+      sendRoomRequest({
         action: "KRILLION_STUDENT_PROGRESS",
         roomCode: state.roomCode,
-        sessionNonce: state.sessionNonce,
-        studentName: state.studentName,
-        clientPlayerId: getClientPlayerId(),
         totalScore: state.totalScore,
         totalDepth: state.totalDepth,
         tier: entry.tier,
         points: entry.points,
-        round: entry.round
+        round: entry.round,
+        log: state.logEntries
       });
     }
 
@@ -2509,95 +2651,88 @@
       }
     }
 
-    // --- UNIFIED PARENT MESSAGE LISTENER ---
-    function initParentRelayListener() {
-      window.addEventListener("message", event => {
-        if (!isAllowedOrigin(event.origin)) return;
-        const data = event.data;
-        if (!data || typeof data !== "object") return;
+    // Returns the index of the last round this player already answered
+    function restoreProgress(saved) {
+      state.totalScore = saved.score || 0;
+      state.totalDepth = saved.depth || 0;
+      state.logEntries = saved.log || [];
+      state.lastSyncedRound = (saved.lastRound || 0) - 1;
+      updateDepthVisuals(state.totalDepth);
+      return state.lastSyncedRound;
+    }
 
-        activeParentOrigin = event.origin;
+    // --- LIVE ROOM EVENTS ---
+    function handleRoomEvent(data) {
+      switch (data.type) {
+        case "HOST_ROOM_READY": {
+          if (state.mode !== "live-host" || data.roomCode !== state.roomCode) return;
+          clearConnectTimeout();
+          document.getElementById("host-status-msg").textContent = "● Room open in Firebase — students can join now!";
+          document.getElementById("host-status-msg").style.color = "var(--accent-mint)";
+          document.getElementById("btn-host-start").disabled = false;
+          SoundFX.sonar();
+          showToast(`Live Room ${state.roomCode} is open!`);
+          break;
+        }
 
-        // Legacy email auto-auth support
-        if (!data.action) {
-          const email = (data.email || (data.user && data.user.email) || "").trim().toLowerCase();
-          if (email && email === TEACHER_CONFIG.allowedEmail.toLowerCase() && !isTeacherUnlocked) {
+        case "PLAYERS_UPDATE": {
+          if (state.mode !== "live-host" || data.roomCode !== state.roomCode) return;
+          hostPlayers = Array.isArray(data.players) ? data.players : [];
+          renderHostLeaderboard();
+          break;
+        }
+
+        case "ROOM_JOINED": {
+          if (state.mode !== "live-join" || data.roomCode !== state.roomCode) return;
+          clearConnectTimeout();
+          if (data.playerId) state.myPlayerId = data.playerId;
+          SoundFX.sonar();
+          const answeredRound = data.saved ? restoreProgress(data.saved) : -1;
+          handleRoomStateUpdate(data.room);
+          if (data.room.status === "playing" && data.room.currentRound === answeredRound) {
+            document.getElementById("live-wait-msg").textContent =
+              "Welcome back! Waiting for teacher to launch the next prompt...";
+          }
+          break;
+        }
+
+        case "ROOM_STATE": {
+          if (state.mode !== "live-join" || data.roomCode !== state.roomCode) return;
+          handleRoomStateUpdate(data.room);
+          break;
+        }
+
+        case "ROOM_ERROR": {
+          clearConnectTimeout();
+          const errMsg = data.message || "Could not connect to that room.";
+          if (state.mode === "live-join") {
+            document.getElementById("live-wait-msg").textContent = errMsg;
+          } else if (state.mode === "live-host") {
+            document.getElementById("host-status-msg").textContent = errMsg;
+            document.getElementById("host-status-msg").style.color = "var(--accent-coral)";
+          }
+          showToast(errMsg);
+          break;
+        }
+      }
+    }
+
+    function initAuthListener() {
+      if (!auth) return;
+      authReady = new Promise(resolve => {
+        auth.onAuthStateChanged(async user => {
+          currentUser = user;
+          updateConnectionBadges();
+          resolve();
+          if (!user) return;
+          // Passcode sign-ins only carry the email as a token claim
+          const { claims } = await user.getIdTokenResult();
+          const email = String(claims.email || "").toLowerCase();
+          if (email === TEACHER_CONFIG.allowedEmail.toLowerCase() && !isTeacherUnlocked) {
             unlockTeacherMode("IterātED Auth");
           }
-          return;
-        }
-
-        if (data.action !== "KRILLION_SYNC") return;
-
-        switch (data.type) {
-          case "RELAY_READY": {
-            relayReady = true;
-            if (data.playerId) state.myPlayerId = data.playerId;
-            updateRelayBadges();
-            const email = String(data.userEmail || "").trim().toLowerCase();
-            if (email && email === TEACHER_CONFIG.allowedEmail.toLowerCase() && !isTeacherUnlocked) {
-              unlockTeacherMode("IterātED Auth");
-            }
-            break;
-          }
-
-          case "HOST_ROOM_READY": {
-            if (state.mode !== "live-host" || data.roomCode !== state.roomCode) return;
-            clearConnectTimeout();
-            relayReady = true;
-            updateRelayBadges();
-            document.getElementById("host-status-msg").textContent = "● Room open in Firebase — students can join now!";
-            document.getElementById("host-status-msg").style.color = "var(--accent-mint)";
-            document.getElementById("btn-host-start").disabled = false;
-            SoundFX.sonar();
-            showToast(`Live Room ${state.roomCode} is open!`);
-            break;
-          }
-
-          case "PLAYERS_UPDATE": {
-            if (state.mode !== "live-host" || data.roomCode !== state.roomCode) return;
-            hostPlayers = Array.isArray(data.players) ? data.players : [];
-            renderHostLeaderboard();
-            break;
-          }
-
-          case "ROOM_JOINED": {
-            if (state.mode !== "live-join" || data.roomCode !== state.roomCode) return;
-            clearConnectTimeout();
-            relayReady = true;
-            updateRelayBadges();
-            if (data.playerId) state.myPlayerId = data.playerId;
-            SoundFX.sonar();
-            handleRoomStateUpdate(data.room);
-            break;
-          }
-
-          case "ROOM_STATE": {
-            if (state.mode !== "live-join" || data.roomCode !== state.roomCode) return;
-            handleRoomStateUpdate(data.room);
-            break;
-          }
-
-          case "ROOM_ERROR": {
-            clearConnectTimeout();
-            const errMsg = data.message || "Could not connect to that room.";
-            if (state.mode === "live-join") {
-              document.getElementById("live-wait-msg").textContent = errMsg;
-            } else if (state.mode === "live-host") {
-              document.getElementById("host-status-msg").textContent = errMsg;
-              document.getElementById("host-status-msg").style.color = "var(--accent-coral)";
-            }
-            showToast(errMsg);
-            break;
-          }
-        }
+        });
       });
-
-      // Ping parent immediately (and once more in case parent listener mounts asynchronously)
-      sendRelayMessage({ action: "KRILLION_PING" });
-      setTimeout(() => {
-        if (!relayReady) sendRelayMessage({ action: "KRILLION_PING" });
-      }, 1000);
     }
 
     /*************************************************************************
@@ -2764,9 +2899,9 @@
       loadCustomPacks();
       populatePackDropdowns();
       checkUrlPackParam();
-      updateRelayBadges();
+      updateConnectionBadges();
       initTeacherTriggers();
-      initParentRelayListener();
+      initAuthListener();
 
       document.getElementById("btn-mute").addEventListener("click", () => {
         const muted = SoundFX.toggleMute();
