@@ -1,0 +1,511 @@
+{
+  "title": "Unit 1: Climate Change",
+  "prompts": [
+    {
+      "prompt": "Name a greenhouse gas or a gas found in Earth's atmosphere.",
+      "tiers": {
+        "10": [
+          "Carbon Dioxide|CO2|Carbon Di-oxide",
+          "Oxygen|O2",
+          "Nitrogen|N2",
+          "Methane|CH4|Natural Gas"
+        ],
+        "15": [
+          "Water Vapor|H2O|Steam|Water Gas|Humidity",
+          "Ozone|O3",
+          "Hydrogen|H2",
+          "Helium|He"
+        ],
+        "30": [
+          "Nitrous Oxide|N2O|Laughing Gas",
+          "Carbon Monoxide|CO",
+          "Argon|Ar",
+          "Chlorofluorocarbons|CFC|CFCs"
+        ],
+        "60": [
+          "Sulfur Dioxide|SO2",
+          "Neon|Ne",
+          "Hydrofluorocarbons|HFC|HFCs",
+          "Ammonia|NH3",
+          "Nitric Oxide|NO",
+          "Nitrogen Dioxide|NO2"
+        ],
+        "85": [
+          "Krypton|Kr",
+          "Xenon|Xe",
+          "Sulfur Hexafluoride|SF6",
+          "Perfluorocarbons|PFC|PFCs",
+          "Hydrochlorofluorocarbons|HCFC|HCFCs",
+          "Radon|Rn",
+          "Volatile Organic Compounds|VOC|VOCs",
+          "Fluorinated Gases|F-Gases"
+        ],
+        "100": [
+          "Nitrogen Trifluoride|NF3",
+          "Halons|Halon",
+          "Carbonyl Sulfide|COS|OCS",
+          "Methyl Bromide|CH3Br",
+          "Carbon Tetrachloride|CCl4",
+          "Methyl Chloroform|CH3CCl3",
+          "Dichlorodifluoromethane|CFC-12|Freon-12",
+          "Trichlorofluoromethane|CFC-11|Freon-11",
+          "Hydrogen Sulfide|H2S",
+          "Chloromethane|Methyl Chloride"
+        ]
+      }
+    },
+    {
+      "prompt": "Name a fossil fuel or a human activity that adds carbon to the atmosphere.",
+      "tiers": {
+        "10": [
+          "Coal|Burning Coal",
+          "Oil|Petroleum|Crude Oil|Burning Oil",
+          "Natural Gas|Methane Gas|Burning Gas",
+          "Driving|Cars|Trucks|Vehicles|Transportation|Exhaust",
+          "Factories|Manufacturing|Industry|Industrialization"
+        ],
+        "15": [
+          "Burning Fossil Fuels|Fossil Fuels|Combustion",
+          "Gasoline|Gas|Petrol",
+          "Deforestation|Cutting Down Trees|Logging|Clearing Forests",
+          "Airplanes|Flying|Planes|Aviation|Jets",
+          "Power Plants|Electricity Production|Generating Electricity"
+        ],
+        "30": [
+          "Agriculture|Farming",
+          "Livestock|Cows|Cattle|Raising Cattle|Beef Production",
+          "Diesel|Diesel Fuel",
+          "Heating|Heating Homes|Furnaces",
+          "Shipping|Cargo Ships|Boats|Freight",
+          "Mining|Coal Mining|Drilling",
+          "Landfills|Garbage|Trash|Waste",
+          "Burning Trash|Incineration|Waste Burning",
+          "Trains|Railroads"
+        ],
+        "60": [
+          "Cement Production|Cement|Making Cement|Concrete",
+          "Jet Fuel|Aviation Fuel",
+          "Propane|C3H8",
+          "Kerosene",
+          "Plastic Production|Making Plastics|Plastics",
+          "Steel Production|Making Steel|Steelmaking",
+          "Fertilizer|Fertilizer Production|Chemical Fertilizers",
+          "Fracking|Hydraulic Fracturing",
+          "Oil Refining|Refineries",
+          "Slash and Burn|Forest Burning|Clearing Land",
+          "Construction"
+        ],
+        "85": [
+          "Peat|Burning Peat",
+          "Tar Sands|Oil Sands",
+          "Oil Shale|Shale Oil",
+          "Lignite|Brown Coal",
+          "Anthracite|Hard Coal",
+          "Bituminous Coal|Soft Coal",
+          "Bunker Fuel|Heavy Fuel Oil",
+          "Urbanization|Building Cities",
+          "Chemical Manufacturing|Petrochemicals",
+          "Rice Farming|Rice Paddies",
+          "Aluminum Smelting|Metal Smelting|Smelting",
+          "Gas Flaring|Flaring"
+        ],
+        "100": [
+          "Petroleum Coke|Petcoke",
+          "Bitumen",
+          "Clinker Production|Calcination",
+          "Peatland Drainage|Draining Wetlands",
+          "Liquefied Petroleum Gas|LPG",
+          "Sub-bituminous Coal",
+          "Synthetic Fuel|Synfuel",
+          "Coke|Metallurgical Coal|Coking Coal",
+          "Asphalt Production|Asphalt",
+          "Tilling Soil|Plowing|Soil Tillage",
+          "Natural Gas Leaks|Pipeline Leaks|Fugitive Emissions"
+        ]
+      }
+    },
+    {
+      "prompt": "Name a reservoir or place where carbon is stored in the Carbon Cycle.",
+      "tiers": {
+        "10": [
+          "Atmosphere|Air|The Sky",
+          "Ocean|Oceans|Sea|Seawater|Marine Water",
+          "Trees|Forests|Woods|Rainforests",
+          "Plants|Vegetation|Flora",
+          "Animals|Wildlife|Living Things|Organisms",
+          "Soil|Dirt|Ground|Earth"
+        ],
+        "15": [
+          "Fossil Fuels|Underground Fuels",
+          "Rocks|Stone|Bedrock",
+          "Humans|People",
+          "Coal|Coal Deposits|Coal Seams",
+          "Oil|Oil Reserves|Petroleum",
+          "Natural Gas|Gas Reserves"
+        ],
+        "30": [
+          "Limestone|CaCO3",
+          "Lakes|Ponds",
+          "Rivers|Streams|Freshwater",
+          "Grasslands|Prairies",
+          "Roots|Plant Roots",
+          "Wood|Timber|Logs",
+          "Shells|Seashells",
+          "Dead Organisms|Decomposing Matter|Fossils",
+          "Glaciers|Ice|Ice Sheets"
+        ],
+        "60": [
+          "Permafrost|Frozen Soil|Frozen Ground",
+          "Wetlands|Swamps|Marshes",
+          "Coral Reefs|Coral",
+          "Sedimentary Rock|Sediments",
+          "Seafloor|Ocean Floor|Marine Sediments",
+          "Phytoplankton|Plankton",
+          "Algae|Seaweed",
+          "Fungi|Mushrooms",
+          "Bacteria|Microbes|Microorganisms",
+          "Peat Bogs|Peat|Peatlands|Bogs",
+          "Deep Ocean|Abyssal Ocean",
+          "Earth's Crust|Crust"
+        ],
+        "85": [
+          "Calcium Carbonate|Carbonate Rocks",
+          "Earth's Mantle|Mantle",
+          "Magma|Volcanoes|Lava",
+          "Methane Hydrates|Methane Ice",
+          "Mangroves|Mangrove Forests",
+          "Seagrass|Seagrass Meadows",
+          "Kelp Forests|Kelp",
+          "Tundra",
+          "Savanna",
+          "Humus|Topsoil",
+          "Organic Matter|Soil Organic Carbon",
+          "Marine Snow"
+        ],
+        "100": [
+          "Clathrates|Gas Hydrates",
+          "Kerogen",
+          "Dolomite",
+          "Lithosphere",
+          "Biosphere",
+          "Hydrosphere",
+          "Cryosphere",
+          "Dissolved Inorganic Carbon|DIC",
+          "Detritus",
+          "Biomass",
+          "Chalk",
+          "Marble",
+          "Diamonds|Graphite"
+        ]
+      }
+    },
+    {
+      "prompt": "Name a type of evidence or natural record (proxy) scientists use to study climate.",
+      "tiers": {
+        "10": [
+          "Ice Cores|Ice Core Data|Glacier Cores",
+          "Tree Rings|Trees|Tree Growth Rings",
+          "Thermometers|Temperature Records|Temperature Readings",
+          "Glaciers|Melting Glaciers",
+          "Satellites|Satellite Data"
+        ],
+        "15": [
+          "Air Bubbles|Trapped Air|Trapped Air Bubbles",
+          "Fossils|Fossil Record|Plant Fossils",
+          "Weather Stations|Weather Records",
+          "CO2 Graphs|Carbon Dioxide Graphs|Keeling Curve",
+          "Ocean Temperatures|Sea Surface Temperature"
+        ],
+        "30": [
+          "Coral Reefs|Coral|Coral Cores|Coral Skeletons",
+          "Sea Level|Sea Level Records|Tide Gauges",
+          "Pollen|Pollen Grains|Fossil Pollen",
+          "Rock Layers|Rocks|Sedimentary Rocks",
+          "Historical Records|Diaries|Journals|Written Records",
+          "Polar Ice Caps|Ice Sheets|Sea Ice",
+          "Snowpack|Snowfall Records",
+          "Weather Balloons",
+          "Ocean Buoys|Buoys"
+        ],
+        "60": [
+          "Ocean Sediment Cores|Seafloor Sediments|Marine Sediments",
+          "Lake Sediment Cores|Lake Sediments|Mud Cores",
+          "Cave Formations|Caves|Cave Deposits",
+          "Boreholes|Borehole Temperatures",
+          "Rain Gauges|Precipitation Records",
+          "Barometers|Air Pressure Records",
+          "Ship Logs|Sailing Logs",
+          "Crop Records|Harvest Records|Farming Logs",
+          "Volcanic Ash|Ash Layers|Tephra",
+          "Dust Layers|Atmospheric Dust",
+          "Permafrost|Permafrost Cores"
+        ],
+        "85": [
+          "Stalagmites",
+          "Stalactites",
+          "Oxygen Isotopes|O18|Isotope Ratios",
+          "Carbon Isotopes|C14|Radiocarbon",
+          "Shells|Mollusk Shells|Clam Shells",
+          "Peat Cores|Peat Bogs",
+          "Dendrochronology",
+          "Albedo|Reflectivity Measurements",
+          "Leaf Fossils|Leaf Stomata",
+          "Glacial Moraines|Moraines",
+          "Ice Sheet Thickness"
+        ],
+        "100": [
+          "Speleothems",
+          "Foraminifera|Forams",
+          "Packrat Middens|Middens",
+          "Varves|Lake Varves",
+          "Diatoms",
+          "Ostracods",
+          "Chironomids|Midge Larvae",
+          "Loess|Loess Deposits",
+          "Grape Harvest Logs|Wine Harvest Records",
+          "Phenology|Phenological Records|Bloom Dates",
+          "Sclerochronology",
+          "Beryllium-10|Cosmogenic Isotopes"
+        ]
+      }
+    },
+    {
+      "prompt": "Name an extreme weather event or climate change impact (current or predicted).",
+      "tiers": {
+        "10": [
+          "Wildfires|Forest Fires|Bushfires|Fires",
+          "Hurricanes|Stronger Hurricanes",
+          "Droughts|Drought|Water Shortages",
+          "Melting Ice|Melting Glaciers|Melting Ice Caps|Ice Melt",
+          "Rising Sea Levels|Sea Level Rise|Higher Seas",
+          "Flooding|Floods|Coastal Flooding"
+        ],
+        "15": [
+          "Heat Waves|Extreme Heat|Hotter Temperatures",
+          "Tornadoes|Tornado",
+          "Extinction|Species Extinction|Dying Animals",
+          "Habitat Loss|Loss of Habitat|Changing Habitats",
+          "Stronger Storms|Extreme Storms|Severe Weather"
+        ],
+        "30": [
+          "Blizzards|Snowstorms|Winter Storms",
+          "Ocean Acidification|Acidic Oceans",
+          "Coral Bleaching|Dying Coral",
+          "Coastal Erosion|Erosion",
+          "Crop Failure|Food Shortages|Famine|Lower Crop Yields",
+          "Heavy Rain|Extreme Rainfall|Downpours",
+          "Ecosystem Changes|Disrupted Ecosystems",
+          "Human Health Impacts|Health Problems|Illness",
+          "Warmer Oceans|Ocean Warming"
+        ],
+        "60": [
+          "Permafrost Thawing|Melting Permafrost",
+          "Animal Migration|Shifting Ranges|Migration Changes",
+          "Disease Spread|More Disease|Infectious Diseases",
+          "Air Pollution|Smog|Poor Air Quality",
+          "Landslides|Mudslides",
+          "Dust Storms|Sandstorms",
+          "Hailstorms|Hail",
+          "Typhoons",
+          "Tropical Cyclones|Cyclones",
+          "Storm Surge",
+          "Heat Stroke|Heat Exhaustion",
+          "Asthma|Respiratory Illness",
+          "Monsoons|Stronger Monsoons"
+        ],
+        "85": [
+          "Thermal Expansion",
+          "Ice Sheet Collapse|Glacier Retreat",
+          "Desertification",
+          "Saltwater Intrusion",
+          "Invasive Species",
+          "Climate Migration|Climate Refugees|Displacement",
+          "Insect Outbreaks|Bark Beetles|Pest Outbreaks",
+          "Worse Allergies|Longer Allergy Season|Allergies",
+          "Atmospheric Rivers",
+          "Polar Vortex Shifts|Polar Vortex",
+          "Flash Floods",
+          "Megadroughts",
+          "Power Outages|Grid Failure"
+        ],
+        "100": [
+          "AMOC Collapse|Thermohaline Circulation Slowdown|Gulf Stream Slowdown",
+          "Wet-Bulb Temperatures|Wet Bulb Events",
+          "Glacial Lake Outburst Flood|GLOF",
+          "Marine Heatwaves",
+          "Trophic Mismatch|Phenological Mismatch",
+          "Ocean Deoxygenation|Dead Zones|Hypoxia",
+          "Ice-Albedo Feedback|Albedo Feedback",
+          "Permafrost Carbon Feedback",
+          "Sunny Day Flooding|Nuisance Flooding|King Tides",
+          "Vector-Borne Diseases|Malaria Spread|Lyme Disease Spread",
+          "Derecho",
+          "Bomb Cyclone"
+        ]
+      }
+    },
+    {
+      "prompt": "Name a renewable energy source or big-scale climate solution.",
+      "tiers": {
+        "10": [
+          "Solar Power|Solar Energy|Solar Panels|Solar",
+          "Wind Power|Wind Energy|Wind Turbines|Windmills|Wind",
+          "Electric Cars|Electric Vehicles|EV|EVs",
+          "Hydropower|Hydroelectric Power|Hydroelectric|Hydro|Water Power|Dams",
+          "Recycling|Global Recycling"
+        ],
+        "15": [
+          "Nuclear Power|Nuclear Energy|Nuclear",
+          "Geothermal Energy|Geothermal Power|Geothermal",
+          "Carbon Capture|Carbon Capture and Storage|CCS",
+          "Planting Trees|Reforestation",
+          "Public Transit|Public Transportation|Trains|Buses"
+        ],
+        "30": [
+          "Tidal Power|Tidal Energy",
+          "Wave Power|Wave Energy",
+          "Biomass|Biomass Energy",
+          "Biofuels|Ethanol|Biodiesel",
+          "Hydrogen Fuel|Hydrogen Power|Fuel Cells",
+          "High-Speed Rail|Bullet Trains",
+          "Smart Grids|Grid Modernization",
+          "Battery Storage|Energy Storage|Grid Batteries",
+          "Green Buildings|Energy Efficient Buildings",
+          "Carbon Tax",
+          "Cap and Trade|Emissions Trading",
+          "Clean Energy|Renewable Energy",
+          "Emission Standards|Clean Air Laws|Regulations"
+        ],
+        "60": [
+          "Offshore Wind|Offshore Wind Farms",
+          "Concentrated Solar Power|CSP|Solar Thermal",
+          "Direct Air Capture|DAC",
+          "Pumped Hydro|Pumped-Storage Hydropower",
+          "Microgrids",
+          "Heat Pumps",
+          "Green Hydrogen",
+          "Electric Buses|Electric Trucks|Electrification",
+          "Carbon Offsets|Carbon Credits",
+          "Regenerative Agriculture|Sustainable Farming",
+          "Afforestation",
+          "Wetland Restoration",
+          "Methane Capture|Landfill Gas Capture",
+          "Paris Agreement|International Treaties"
+        ],
+        "85": [
+          "Ocean Thermal Energy Conversion|OTEC",
+          "Enhanced Weathering|Rock Weathering",
+          "Biochar",
+          "Agrivoltaics",
+          "Nuclear Fusion|Fusion Power|Fusion",
+          "Small Modular Reactors|SMR|SMRs",
+          "District Heating",
+          "Green Steel",
+          "Low-Carbon Cement|Green Concrete",
+          "Seagrass Restoration",
+          "Mangrove Restoration",
+          "Geoengineering",
+          "Solar Radiation Management|SRM",
+          "Carbon Pricing"
+        ],
+        "100": [
+          "Stratospheric Aerosol Injection|SAI",
+          "Marine Cloud Brightening",
+          "BECCS|Bioenergy with Carbon Capture and Storage",
+          "Blue Carbon",
+          "Ocean Iron Fertilization|Ocean Fertilization",
+          "Perovskite Solar Cells|Perovskites",
+          "Thorium Reactors|Molten Salt Reactors",
+          "Artificial Photosynthesis",
+          "Direct Ocean Capture",
+          "Mineral Carbonation",
+          "Kelp Farming|Seaweed Farming",
+          "Space-Based Solar Power"
+        ]
+      }
+    },
+    {
+      "prompt": "Name a local or everyday action a person, school, or community can take for climate change.",
+      "tiers": {
+        "10": [
+          "Recycling|Recycle",
+          "Biking|Riding a Bike|Cycling|Bike to School",
+          "Walking|Walk|Walk to School",
+          "Turning Off Lights|Turn Off Lights|Save Electricity|Conserve Energy",
+          "Planting Trees|Plant a Tree",
+          "Carpooling|Carpool|Ridesharing"
+        ],
+        "15": [
+          "Composting|Compost",
+          "Reusable Water Bottles|Refillable Bottles|Use Less Plastic",
+          "Solar Panels|Rooftop Solar",
+          "Taking the Bus|Ride the Bus|Public Transit",
+          "Eating Less Meat|Vegetarian|Vegan",
+          "Shorter Showers|Save Water|Conserve Water"
+        ],
+        "30": [
+          "LED Light Bulbs|LED Bulbs|LEDs|Energy Efficient Bulbs",
+          "Reusable Bags|Cloth Bags|Tote Bags",
+          "Unplugging Devices|Unplug Electronics|Unplug Chargers",
+          "Reducing Food Waste|Waste Less Food|Eat Leftovers",
+          "Buying Local|Local Food|Farmers Market",
+          "Thrifting|Secondhand Shopping|Buy Used|Reuse",
+          "Planting a Garden|Grow Your Own Food|Vegetable Garden",
+          "Adjusting the Thermostat|Lower the Heat|Use Less AC",
+          "Air Drying Clothes|Hang Dry Clothes|Clothesline",
+          "Washing in Cold Water|Cold Water Wash",
+          "Reusable Straws|Metal Straws",
+          "Using Less Paper|Recycle Paper"
+        ],
+        "60": [
+          "School Garden|Community Garden",
+          "Rain Barrel|Rainwater Harvesting",
+          "Rain Garden",
+          "Energy Audit|School Energy Audit",
+          "Meatless Mondays",
+          "Plant-Based Diet",
+          "Bike Lanes|Bike Racks",
+          "Community Solar",
+          "Zero Waste|Zero Waste Lunch|Reusable Lunchbox",
+          "Repairing Items|Fix Broken Things",
+          "Home Insulation|Insulate",
+          "Weatherstripping|Sealing Drafts",
+          "Smart Thermostat|Programmable Thermostat",
+          "Rechargeable Batteries",
+          "Double-Sided Printing|Paperless Assignments",
+          "Voting|Contacting Representatives|Advocacy"
+        ],
+        "85": [
+          "Native Landscaping|Native Plants",
+          "Green Roof|Living Roof",
+          "Pollinator Garden",
+          "Heat Pump Water Heater|Heat Pump",
+          "Induction Stove|Electric Stove",
+          "Mulching",
+          "Vermicomposting|Worm Bin",
+          "Clothing Swap",
+          "Tool Library|Library of Things",
+          "Walk-to-School Day|Bike-to-School Day",
+          "No-Idling Zone|Anti-Idling|Turn Off Engine",
+          "Energy Star Appliances|Efficient Appliances",
+          "Low-Flow Showerhead|Low-Flow Faucet",
+          "Shade Trees"
+        ],
+        "100": [
+          "Xeriscaping",
+          "Passive Solar Design|Passive Solar",
+          "Greywater System|Greywater Recycling",
+          "Thermal Curtains|Insulated Curtains",
+          "Vampire Power Elimination|Smart Power Strips|Phantom Load",
+          "Permeable Pavement|Pervious Concrete",
+          "Bioswale",
+          "Cool Roof|Reflective Roof",
+          "Carbon Footprint Audit|Calculate Carbon Footprint",
+          "Food Rescue Program|School Share Table",
+          "Community Composting Hub",
+          "Urban Heat Island Mitigation"
+        ]
+      }
+    }
+  ]
+}
