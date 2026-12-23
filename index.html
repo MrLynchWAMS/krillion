@@ -492,16 +492,6 @@
       border: 2px solid currentColor;
     }
 
-    .krillion-hints {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: rgba(250, 204, 21, 0.08);
-      border: 1px dashed rgba(250, 204, 21, 0.45);
-      border-radius: 10px;
-      font-size: 0.8rem;
-      color: var(--accent-gold);
-    }
-
     /* Live Host Leaderboard */
     .room-code-big {
       font-size: clamp(1.5rem, 5vw, 2.4rem);
@@ -912,7 +902,6 @@
                 <div id="reveal-tier-badge" class="tier-badge pixel-font">TIER</div>
                 <div id="reveal-answer-line" style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"></div>
                 <div id="reveal-points-line" style="font-size: 0.88rem; color: var(--accent-cyan);"></div>
-                <div id="reveal-krillion-hints" class="krillion-hints"></div>
                 <div style="margin-top: 16px;">
                   <button class="btn btn-mint hidden" id="btn-next-round" type="button">Next Dive →</button>
                   <div id="live-next-wait" style="font-size: 0.82rem; color: var(--text-dim);" class="hidden">
@@ -1008,7 +997,6 @@
                 <th>Your Guess</th>
                 <th>Tier</th>
                 <th>Score</th>
-                <th>100-pt Krillion Examples</th>
               </tr>
             </thead>
             <tbody id="log-table-body"></tbody>
@@ -1538,11 +1526,6 @@
       return bestMatch;
     }
 
-    function getKrillionExamples(promptObj) {
-      const list = promptObj.tiers[100] || [];
-      return list.slice(0, 4).map(e => e.split("|")[0].trim());
-    }
-
     /*************************************************************************
      * 6. PACK STORAGE, URL ?pack= LOADER & DROPDOWNS
      *************************************************************************/
@@ -1937,15 +1920,13 @@
 
       document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
 
-      const examples = getKrillionExamples(promptObj);
       const entry = {
         round: state.roundIdx + 1,
         prompt: promptObj.prompt,
         guess: displayAnswer,
         tier: tier.name,
         points: pts,
-        depthMeters: depthAdded,
-        examples
+        depthMeters: depthAdded
       };
       state.logEntries.push(entry);
 
@@ -1958,8 +1939,6 @@
         match ? `Accepted: "${match.canonical}"` : "No valid answer before time ran out.";
       document.getElementById("reveal-points-line").textContent =
         `+${pts} Points  •  Submarine descended +${depthAdded.toLocaleString()} m`;
-      document.getElementById("reveal-krillion-hints").innerHTML =
-        `<strong>100-pt "One in a Krillion" Examples:</strong> ${escapeHtml(examples.join(", "))}`;
 
       const isLast = state.roundIdx >= state.pack.prompts.length - 1;
       const nextBtn = document.getElementById("btn-next-round");
@@ -2021,7 +2000,6 @@
           <td>${escapeHtml(item.guess)}</td>
           <td><strong>${escapeHtml(item.tier)}</strong></td>
           <td>+${item.points} pts<br><span style="color:var(--text-dim);font-size:0.72rem;">${item.depthMeters} m</span></td>
-          <td style="color:var(--accent-gold);">${escapeHtml(item.examples.join(", "))}</td>
         `;
         tbody.appendChild(tr);
       });
