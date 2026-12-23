@@ -1,0 +1,329 @@
+Setting Up the IterātED Firebase Relay (Option A)
+
+Moving Krillion to your existing IterātED Firebase backend completely eliminates PeerJS/WebRTC issues on school Wi-Fi and student Chromebooks. Every device communicates over standard HTTPS/WSS (port 443) using your existing Firebase auth and Firestore instance.
+
+Step 1: Replace krillion-science-dive.html in GitHub
+
+Replace your existing krillion-science-dive.html inside MrLynchWAMS.github.io with the updated version.
+
+Removed: PeerJS script tag & WebRTC code.
+
+Kept intact: submitSimulation() (SIM_COMPLETE), Teacher Category Studio, Teacher Preview, ?pack= loader, and hidden teacher login triggers.
+
+Added: postMessage relay status badge, 8-second connection timeouts, tie-aware class ranking, and automatic Teacher Mode unlock when signed into custom.scienceclass.rocks as klynch@mtps.us.
+
+Step 2: Add the Relay Handler to custom.scienceclass.rocks
+
+Add the code below to the parent wrapper page that renders your simulation <iframe> (right alongside where you already listen for action === "SIM_COMPLETE").
+
+Drop-In Module — Firebase v9+ Modular SDK
+
+// krillion-relay.js (runs on https://custom.scienceclass.rocks)
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  collection,
+  onSnapshot,
+  serverTimestamp
+} from "firebase/firestore";
+
+const KRILLION_IFRAME_ORIGIN = "https://mrlynchwams.github.io";
+const TEACHER_EMAIL = "klynch@mtps.us";
+
+/**
+ * Call once where you initialize the simulation iframe listener.
+ * @param {object} opts
+ * @param {import("firebase/firestore").Firestore} opts.db - Your existing Firestore instance
+ * @param {import("firebase/auth").Auth} opts.auth - Your existing Firebase Auth instance
+ * @param {() => HTMLIFrameElement | null} opts.getIframe - Returns the active simulation <iframe>
+ * @returns {() => void} Cleanup function (call on unmount / page navigation)
+ */
+export function attachKrillionRelay({ db, auth, getIframe }) {
+  let unsubRoom = null;
+  let unsubPlayers = null;
+
+  function clearListeners() {
+    if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+    if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+  }
+
+  function sendToIframe(payload) {
+    const iframe = getIframe();
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      { action: "KRILLION_SYNC", ...payload },
+      KRILLION_IFRAME_ORIGIN
+    );
+  }
+
+  async function onMessage(event) {
+    if (event.origin !== KRILLION_IFRAME_ORIGIN) return;
+    const msg = event.data;
+    if (!msg || typeof msg !== "object" || !msg.action) return;
+
+    // Leave your existing SIM_COMPLETE handler in place — this only handles KRILLION_* messages
+    if (!msg.action.startsWith("KRILLION_")) return;
+
+    const user = auth.currentUser;
+
+    try {
+      switch (msg.action) {
+        case "KRILLION_PING": {
+          sendToIframe({
+            type: "RELAY_READY",
+            userEmail: user?.email || "",
+            playerId: user?.uid || ""
+          });
+          break;
+        }
+
+        // ---------------- TEACHER HOST ----------------
+        case "KRILLION_HOST_CREATE": {
+          if (!user || user.email?.toLowerCase() !== TEACHER_EMAIL) {
+            sendToIframe({
+              type: "ROOM_ERROR",
+              message: "Only the teacher account (klynch@mtps.us) can host a live room."
+            });
+            return;
+          }
+
+          clearListeners();
+          const roomCode = String(msg.roomCode || "").toUpperCase();
+          const sessionNonce = String(msg.sessionNonce || Date.now().toString(36));
+          const roomRef = doc(db, "krillionRooms", roomCode);
+
+          await setDoc(roomRef, {
+            roomCode,
+            sessionNonce,
+            status: "lobby",
+            currentRound: -1,
+            roundStartedAt: null,
+            pack: msg.pack,
+            classAverageScore: null,
+            classSize: 0,
+            rankings: {},
+            createdBy: user.uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+
+          sendToIframe({ type: "HOST_ROOM_READY", roomCode });
+
+          // Listen to players subcollection (zero write collisions across 30+ Chromebooks!)
+          const playersRef = collection(db, "krillionRooms", roomCode, "players");
+          unsubPlayers = onSnapshot(playersRef, snapshot => {
+            const players = [];
+            snapshot.forEach(docSnap => {
+              const d = docSnap.data();
+              // Filter out stale docs in the rare event a room code is ever reused
+              if (d.sessionNonce && d.sessionNonce !== sessionNonce) return;
+              players.push({
+                id: docSnap.id,
+                name: d.name || "Diver",
+                score: Number(d.score) || 0,
+                depth: Number(d.depth) || 0,
+                lastTier: d.lastTier || "Ready",
+                lastRound: Number(d.lastRound) || 0
+              });
+            });
+            sendToIframe({ type: "PLAYERS_UPDATE", roomCode, players });
+          });
+          break;
+        }
+
+        case "KRILLION_HOST_UPDATE": {
+          if (!user || user.email?.toLowerCase() !== TEACHER_EMAIL) return;
+          const roomCode = String(msg.roomCode || "").toUpperCase();
+          const roomRef = doc(db, "krillionRooms", roomCode);
+          const patch = {
+            status: msg.status,
+            updatedAt: serverTimestamp()
+          };
+          if (typeof msg.currentRound === "number") patch.currentRound = msg.currentRound;
+          if (typeof msg.roundStartedAt === "number") patch.roundStartedAt = msg.roundStartedAt;
+          if (typeof msg.classAverageScore === "number") patch.classAverageScore = msg.classAverageScore;
+          if (typeof msg.classSize === "number") patch.classSize = msg.classSize;
+          if (msg.rankings && typeof msg.rankings === "object") patch.rankings = msg.rankings;
+
+          await updateDoc(roomRef, patch);
+          break;
+        }
+
+        case "KRILLION_HOST_CLOSE": {
+          clearListeners();
+          break;
+        }
+
+        // ---------------- STUDENT JOIN ----------------
+        case "KRILLION_STUDENT_JOIN": {
+          if (!user) {
+            sendToIframe({
+              type: "ROOM_ERROR",
+              message: "Please sign in to IterātED before joining a live class."
+            });
+            return;
+          }
+
+          clearListeners();
+          const roomCode = String(msg.roomCode || "").toUpperCase();
+          const roomRef = doc(db, "krillionRooms", roomCode);
+          const roomSnap = await getDoc(roomRef);
+
+          if (!roomSnap.exists()) {
+            sendToIframe({
+              type: "ROOM_ERROR",
+              message: `Room "${roomCode}" not found. Check the 4 letters on the board and try again.`
+            });
+            return;
+          }
+
+          const roomData = roomSnap.data();
+          const playerId = user.uid;
+          const playerRef = doc(db, "krillionRooms", roomCode, "players", playerId);
+
+          await setDoc(playerRef, {
+            name: String(msg.studentName || user.displayName || "Student Diver").slice(0, 28),
+            sessionNonce: roomData.sessionNonce || "",
+            score: 0,
+            depth: 0,
+            lastTier: "Ready",
+            lastRound: 0,
+            updatedAt: serverTimestamp()
+          });
+
+          let firstSnapshot = true;
+          unsubRoom = onSnapshot(roomRef, snap => {
+            if (!snap.exists()) {
+              sendToIframe({ type: "ROOM_ERROR", message: "The teacher closed this room." });
+              clearListeners();
+              return;
+            }
+            sendToIframe({
+              type: firstSnapshot ? "ROOM_JOINED" : "ROOM_STATE",
+              roomCode,
+              playerId,
+              room: snap.data()
+            });
+            firstSnapshot = false;
+          });
+          break;
+        }
+
+        case "KRILLION_STUDENT_PROGRESS": {
+          if (!user) return;
+          const roomCode = String(msg.roomCode || "").toUpperCase();
+          const playerRef = doc(db, "krillionRooms", roomCode, "players", user.uid);
+          await updateDoc(playerRef, {
+            score: Number(msg.totalScore) || 0,
+            depth: Number(msg.totalDepth) || 0,
+            lastTier: `${msg.tier} (+${msg.points})`,
+            lastRound: Number(msg.round) || 0,
+            updatedAt: serverTimestamp()
+          });
+          break;
+        }
+
+        case "KRILLION_STUDENT_LEAVE": {
+          clearListeners();
+          break;
+        }
+      }
+    } catch (err) {
+      console.error("Krillion relay error:", err);
+      sendToIframe({
+        type: "ROOM_ERROR",
+        message: `Connection error: ${err?.message || "Please try again."}`
+      });
+    }
+  }
+
+  window.addEventListener("message", onMessage);
+
+  return () => {
+    window.removeEventListener("message", onMessage);
+    clearListeners();
+  };
+}
+
+
+Wiring It Into Your Wrapper Page
+
+If your wrapper is plain HTML/JS:
+
+const cleanupKrillion = attachKrillionRelay({
+  db,
+  auth,
+  getIframe: () => document.querySelector("iframe") // or your iframe's id
+});
+
+
+If your wrapper is React:
+
+useEffect(() => {
+  return attachKrillionRelay({
+    db,
+    auth,
+    getIframe: () => iframeRef.current
+  });
+}, []);
+
+
+Using Firebase v8 / Compat SDK instead? Swap the modular functions for their compat equivalents:
+
+doc(db, "krillionRooms", roomCode) → db.collection("krillionRooms").doc(roomCode)
+
+collection(db, "krillionRooms", roomCode, "players") → db.collection("krillionRooms").doc(roomCode).collection("players")
+
+getDoc(ref) → ref.get() · setDoc(ref, data) → ref.set(data) · updateDoc(ref, data) → ref.update(data)
+
+onSnapshot(ref, cb) → ref.onSnapshot(cb)
+
+serverTimestamp() → firebase.firestore.FieldValue.serverTimestamp()
+
+Step 3: Add Firestore Security Rules
+
+In Firebase Console → Firestore Database → Rules, add the krillionRooms match block inside your existing match /databases/{database}/documents { ... } block and click Publish:
+
+match /krillionRooms/{roomCode} {
+  // Teacher can create, update, read, and delete rooms
+  allow read, write: if request.auth != null
+                     && request.auth.token.email == 'klynch@mtps.us';
+
+  // Signed-in students can fetch a specific room by its 4-letter code (cannot list all rooms)
+  allow get: if request.auth != null;
+
+  match /players/{playerId} {
+    // Teacher can read and manage all student scores in the room
+    allow read, write: if request.auth != null
+                       && request.auth.token.email == 'klynch@mtps.us';
+
+    // Each student can read/write only their own score doc
+    allow read, create, update: if request.auth != null
+                                && request.auth.uid == playerId;
+  }
+}
+
+
+Note: Your custom pack objects are roughly 6–12 KB each—well below Firestore's 1 MB document limit.
+
+Step 4: Quick 2-Minute Test Before Class
+
+Open the activity inside https://custom.scienceclass.rocks as klynch@mtps.us.
+
+You should automatically unlock Teacher Command Deck and see the green pill: ● IterātED Live Relay Connected.
+
+Click Create Live Room → confirm the status flips to ● Room open in Firebase — students can join now!.
+
+On a student Chromebook (signed into a student account on IterātED), open the same activity and enter the 4-letter code.
+
+The student should appear instantly on your projector leaderboard as (Ready)!
+
+Run through a quick round, click Finish & Send Dive Logs, and verify:
+
+The student sees their Class Rank and Class Average.
+
+Their SIM_COMPLETE submission appears on your IterātED teacher dashboard just like your other simulations.
+
+Heads-up for testing: If you test joining as a student using a second window signed into klynch@mtps.us, both tabs share the same user.uid (and the teacher tab will still see 1 diver entry updating). Use a student account or Chromebook for an authentic multi-player test.
