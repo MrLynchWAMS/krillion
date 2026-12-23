@@ -3,37 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krillion: Science Dive — 8th Grade Physical Science</title>
-  <!-- Retro Pixel & Monospace Fonts -->
+  <title>Krillion: Science Dive</title>
+  <!-- Retro 8-bit Pixel Header Font + Crisp Monospace UI Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-  <!-- PeerJS for Serverless Live Classroom Multiplayer (NO Firebase!) -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- PeerJS for Zero-Backend Live Classroom Multiplayer (No Firebase SDKs) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg-top: #072a4a;
-      --bg-mid: #041930;
-      --bg-bot: #020b18;
-      --panel-bg: rgba(7, 26, 48, 0.88);
-      --panel-border: #1e5b88;
-      --accent-cyan: #22d3ee;
+      --bg-top: #073b66;
+      --bg-bottom: #031326;
+      --panel-bg: rgba(6, 27, 51, 0.88);
+      --panel-border: #1e6091;
+      --accent-cyan: #38bdf8;
       --accent-gold: #facc15;
-      --accent-coral: #fb7185;
       --accent-mint: #34d399;
+      --accent-coral: #fb7185;
       --accent-purple: #c084fc;
-      --text-main: #e2f1ff;
-      --text-dim: #8bb4d6;
-
-      /* Rarity Tier Colors */
-      --tier-miss: #64748b;
-      --tier-plankton: #38bdf8;
-      --tier-clever: #fb923c;
-      --tier-schooler: #4ade80;
-      --tier-rare: #a855f7;
-      --tier-deep: #ec4899;
-      --tier-krillion: #facc15;
+      --text-main: #f0f9ff;
+      --text-dim: #94c5e8;
     }
 
     * {
@@ -43,15 +32,16 @@
     }
 
     html, body {
-      min-height: 100%;
-      font-family: 'Space Mono', monospace;
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Space Mono", monospace;
       color: var(--text-main);
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
-      transition: background 1.2s ease;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       overflow-x: hidden;
+      transition: background 0.9s ease;
     }
 
-    /* Ocean Canvas Background */
+    /* Fullscreen Animated Ocean Background Canvas */
     #ocean-canvas {
       position: fixed;
       inset: 0;
@@ -61,95 +51,103 @@
       pointer-events: none;
     }
 
-    /* Main App Wrapper */
+    /* Main Centered App Container */
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 1120px;
+      width: 100%;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 16px;
-      min-height: 100vh;
+      padding: 16px 14px 48px;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    /* Pixel Typography */
     .pixel-font {
-      font-family: 'Press Start 2P', monospace;
-      line-height: 1.45;
+      font-family: "Press Start 2P", cursive;
+      line-height: 1.4;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     /* Top Navigation Bar */
-    .top-bar {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 16px;
       background: var(--panel-bg);
       border: 2px solid var(--panel-border);
-      border-radius: 12px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       backdrop-filter: blur(6px);
     }
 
-    .brand {
+    .brand-btn {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
       cursor: pointer;
+      text-align: left;
+      padding: 2px 4px;
+      user-select: none;
     }
 
     .brand-title {
-      font-size: 0.95rem;
-      color: var(--accent-gold);
-      text-shadow: 2px 2px 0 #0a192f;
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+      text-shadow: 0 2px 0 #021122;
     }
 
     .brand-sub {
-      font-size: 0.72rem;
-      color: var(--accent-cyan);
-      letter-spacing: 0.5px;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 2px;
     }
 
     .top-controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    /* Retro Buttons */
+    /* Retro Styled Game Buttons */
     .btn {
-      font-family: 'Space Mono', monospace;
+      font-family: "Space Mono", monospace;
       font-weight: 700;
       font-size: 0.85rem;
       padding: 10px 16px;
       border-radius: 10px;
-      border: 2px solid #2a78b0;
-      background: linear-gradient(180deg, #134a78 0%, #0b2d4d 100%);
-      color: #fff;
+      border: 2px solid #2b7cb3;
+      background: linear-gradient(180deg, #134a78 0%, #0b2f52 100%);
+      color: #ffffff;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
-      box-shadow: 0 4px 0 #061829;
+      box-shadow: 0 4px 0 #05192e, 0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+      min-height: 42px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-height: 42px;
+      gap: 6px;
+      text-decoration: none;
     }
 
     .btn:hover:not(:disabled) {
-      filter: brightness(1.15);
-      transform: translateY(-1px);
-      box-shadow: 0 5px 0 #061829;
+      filter: brightness(1.14);
     }
 
     .btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #061829;
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #05192e;
     }
 
     .btn:disabled {
@@ -157,437 +155,447 @@
       cursor: not-allowed;
     }
 
-    .btn-gold {
-      border-color: #fde047;
-      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
-      color: #08121f;
-      box-shadow: 0 4px 0 #713f12;
+    .btn-sm {
+      font-size: 0.76rem;
+      padding: 7px 12px;
+      min-height: 36px;
     }
 
-    .btn-cyan {
-      border-color: #67e8f9;
-      background: linear-gradient(180deg, #06b6d4 0%, #0e7490 100%);
-      color: #04131c;
-      box-shadow: 0 4px 0 #164e63;
+    .btn-gold {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #eab308 0%, #b45309 100%);
+      color: #0b192c;
+      box-shadow: 0 4px 0 #713f12, 0 6px 14px rgba(0, 0, 0, 0.35);
     }
 
     .btn-mint {
       border-color: #6ee7b7;
       background: linear-gradient(180deg, #10b981 0%, #047857 100%);
-      color: #021a12;
-      box-shadow: 0 4px 0 #064e3b;
+      color: #022c22;
+      box-shadow: 0 4px 0 #064e3b, 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-cyan {
+      border-color: #7dd3fc;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #f0f9ff;
+      box-shadow: 0 4px 0 #0c4a6e, 0 6px 14px rgba(0, 0, 0, 0.35);
     }
 
     .btn-coral {
       border-color: #fda4af;
       background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
-      color: #fff;
-      box-shadow: 0 4px 0 #4c0519;
+      color: #fff1f2;
+      box-shadow: 0 4px 0 #4c0519, 0 6px 14px rgba(0, 0, 0, 0.35);
     }
 
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      min-height: 34px;
-    }
-
-    /* Panels & Cards */
+    /* Glassmorphic Retro Panels */
     .panel {
       background: var(--panel-bg);
       border: 2px solid var(--panel-border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    /* Form Inputs */
-    input[type="text"], textarea, select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 2px solid #23618f;
-      background: #041426;
-      color: #fff;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input[type="text"]:focus, textarea:focus, select:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--text-dim);
-      margin-bottom: 6px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* Landing Grid */
     .hero-banner {
       text-align: center;
-      padding: 18px 12px 10px;
+      padding: 10px 6px 14px;
     }
 
     .hero-banner h1 {
-      font-size: clamp(1.1rem, 3vw, 1.85rem);
+      font-size: clamp(1.1rem, 3.6vw, 1.7rem);
       color: var(--accent-gold);
-      text-shadow: 3px 3px 0 #07192c;
+      text-shadow: 0 3px 0 #031528;
       margin-bottom: 10px;
     }
 
     .hero-banner p {
-      max-width: 720px;
-      margin: 0 auto;
+      font-size: 0.88rem;
       color: var(--text-dim);
-      font-size: 0.92rem;
-      line-height: 1.5;
+      max-width: 660px;
+      margin: 0 auto;
+      line-height: 1.6;
     }
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 16px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .mode-card {
-      background: rgba(6, 22, 42, 0.9);
+      background: rgba(4, 20, 38, 0.78);
       border: 2px solid #1e5b88;
       border-radius: 14px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      justify-content: space-between;
     }
 
     .mode-card h2 {
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       color: var(--accent-cyan);
     }
 
     .mode-card p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-dim);
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
-    /* Gameplay Layout (Main + Depth Meter) */
-    .game-layout {
-      display: grid;
-      grid-template-columns: 1fr 165px;
-      gap: 16px;
-      align-items: stretch;
+    label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    @media (max-width: 820px) {
-      .game-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Depth Meter Sidebar */
-    .depth-meter-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 10px;
-      position: relative;
-      min-height: 460px;
-    }
-
-    .depth-readout {
-      text-align: center;
-      margin-bottom: 8px;
-    }
-
-    .depth-readout .meters {
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid #23618f;
+      background: #041426;
+      color: #ffffff;
+      font-family: "Space Mono", monospace;
       font-size: 0.95rem;
-      color: var(--accent-gold);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .depth-readout .zone-label {
-      font-size: 0.68rem;
-      color: var(--accent-cyan);
-      margin-top: 4px;
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
     }
 
-    .depth-track {
-      position: relative;
-      width: 58px;
-      flex: 1;
-      min-height: 320px;
-      border-radius: 30px;
-      border: 2px solid #2b6c9c;
-      background: linear-gradient(
-        180deg,
-        #0ea5e9 0%,
-        #0284c7 14%,
-        #1d4ed8 35%,
-        #1e1b4b 64%,
-        #090d1f 85%,
-        #02040a 100%
-      );
-      overflow: hidden;
-      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
-    }
-
-    .depth-zone-tick {
-      position: absolute;
-      left: 0;
-      right: 0;
-      border-top: 1px dashed rgba(255, 255, 255, 0.28);
-      font-size: 0.55rem;
-      color: rgba(255, 255, 255, 0.72);
-      padding-left: 4px;
-      pointer-events: none;
-    }
-
-    .sub-marker {
-      position: absolute;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      top: 4%;
-      transition: top 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 3;
-      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.8));
-    }
-
-    @media (max-width: 820px) {
-      .depth-meter-panel {
-        min-height: auto;
-        flex-direction: row;
-        gap: 14px;
-        padding: 12px 14px;
-      }
-      .depth-track {
-        min-height: 36px;
-        height: 36px;
-        width: 100%;
-        background: linear-gradient(
-          90deg,
-          #0ea5e9 0%,
-          #0284c7 14%,
-          #1d4ed8 35%,
-          #1e1b4b 64%,
-          #090d1f 85%,
-          #02040a 100%
-        );
-      }
-      .depth-zone-tick {
-        display: none;
-      }
-      .sub-marker {
-        top: 50% !important;
-        transition: left 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-    }
-
-    /* Prompt & Timer */
-    .round-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    /* Pills & Badges */
     .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(7, 36, 66, 0.9);
+      border: 1px solid #2874a6;
+      color: var(--text-main);
+    }
+
+    .teacher-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      background: rgba(34, 211, 238, 0.14);
-      border: 1px solid rgba(34, 211, 238, 0.4);
-      color: var(--accent-cyan);
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
     }
 
-    .timer-bar-wrap {
+    /* Student-Only Join Card */
+    .student-join-wrap {
+      max-width: 480px;
+      margin: 16px auto 6px;
+    }
+
+    /* Gameplay Layout: Left Depth Gauge + Right Prompt Deck */
+    .play-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 640px) {
+      .play-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Vertical Depth Gauge & Animated Submarine */
+    .depth-column {
+      background: linear-gradient(180deg, #0d5c91 0%, #073359 35%, #041b36 70%, #010814 100%);
+      border: 2px solid #246fa3;
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .depth-column {
+        min-height: 115px;
+        flex-direction: row;
+        padding: 10px 14px;
+      }
+    }
+
+    .depth-track {
+      position: relative;
       width: 100%;
-      height: 16px;
-      background: #041222;
+      flex: 1;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .depth-line {
+      width: 4px;
+      height: 100%;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(125, 211, 252, 0.45) 0px,
+        rgba(125, 211, 252, 0.45) 6px,
+        transparent 6px,
+        transparent 14px
+      );
+      border-radius: 4px;
+    }
+
+    .sub-sprite {
+      position: absolute;
+      left: 50%;
+      top: 0%;
+      transform: translate(-50%, -10%);
+      transition: top 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 4px 10px rgba(56, 189, 248, 0.45));
+      animation: subBob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes subBob {
+      0%, 100% { transform: translate(-50%, -10%) rotate(-1.5deg); }
+      50% { transform: translate(-50%, -2%) rotate(1.5deg); }
+    }
+
+    @media (max-width: 640px) {
+      .depth-track {
+        display: none;
+      }
+    }
+
+    .depth-readout {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    /* Timer Bar */
+    .timer-wrap {
+      width: 100%;
+      height: 14px;
+      background: #041426;
       border: 2px solid #1e5b88;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 16px;
+      margin: 12px 0;
     }
 
-    .timer-bar-fill {
+    .timer-bar {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #34d399, #22d3ee);
-      transition: width 0.1s linear, background 0.3s ease;
+      background: linear-gradient(90deg, #34d399 0%, #38bdf8 100%);
+      transition: width 0.2s linear, background 0.3s ease;
     }
 
-    .timer-bar-fill.danger {
-      background: linear-gradient(90deg, #f97316, #ef4444);
+    .timer-bar.warn {
+      background: linear-gradient(90deg, #facc15 0%, #f97316 100%);
+    }
+
+    .timer-bar.danger {
+      background: linear-gradient(90deg, #fb7185 0%, #e11d48 100%);
     }
 
     .prompt-box {
-      background: rgba(3, 16, 32, 0.85);
-      border: 2px solid #2773ab;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
+      background: rgba(3, 18, 36, 0.85);
+      border: 2px solid #2b7cb3;
+      border-radius: 14px;
+      padding: 18px;
+      margin: 10px 0 14px;
       text-align: center;
     }
 
     .prompt-text {
-      font-size: clamp(1rem, 2.4vw, 1.35rem);
+      font-size: clamp(1rem, 2.5vw, 1.28rem);
       font-weight: 700;
+      color: #ffffff;
       line-height: 1.45;
-      color: #fff;
     }
 
-    .guess-form {
+    .guess-row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .guess-form input {
-      flex: 1;
-      min-width: 200px;
+    .guess-row input {
+      flex: 1 1 220px;
       font-size: 1.05rem;
-      padding: 14px 16px;
     }
 
     .feedback-msg {
       min-height: 24px;
-      margin-top: 10px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
+      margin-top: 8px;
       font-weight: 700;
-      text-align: center;
     }
 
     .feedback-err {
       color: var(--accent-coral);
     }
 
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
+    .feedback-ok {
+      color: var(--accent-mint);
     }
 
-    .shake {
-      animation: shake 0.32s ease;
-    }
-
-    /* Rarity Reveal Card */
+    /* Round Reveal Card */
     .reveal-card {
-      text-align: center;
-      padding: 20px;
+      margin-top: 16px;
+      padding: 18px;
       border-radius: 14px;
-      background: rgba(4, 18, 36, 0.95);
       border: 2px solid var(--accent-cyan);
-      margin-top: 12px;
-      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      background: rgba(5, 25, 48, 0.94);
+      text-align: center;
+      animation: popIn 0.35s ease;
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .tier-badge {
       display: inline-block;
       padding: 8px 16px;
-      border-radius: 999px;
+      border-radius: 10px;
       font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
       margin-bottom: 10px;
-      color: #05101c;
+      border: 2px solid currentColor;
     }
 
-    .clever-callout {
-      margin: 8px auto;
-      padding: 8px 12px;
-      max-width: 440px;
-      border-radius: 8px;
-      background: rgba(251, 146, 60, 0.18);
-      border: 1px solid #fb923c;
-      color: #fed7aa;
-      font-size: 0.82rem;
-    }
-
-    .krillion-examples {
+    .krillion-hints {
       margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed #245a82;
-      font-size: 0.82rem;
-      color: var(--text-dim);
-    }
-
-    .krillion-examples strong {
+      padding: 10px 12px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      border-radius: 10px;
+      font-size: 0.8rem;
       color: var(--accent-gold);
     }
 
-    /* Live Leaderboard */
+    /* Live Host Leaderboard */
+    .room-code-big {
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      letter-spacing: 8px;
+      color: var(--accent-gold);
+      background: #031528;
+      border: 2px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 10px 20px;
+      display: inline-block;
+      text-shadow: 0 3px 0 #713f12;
+    }
+
     .leaderboard-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .lb-row {
-      background: rgba(4, 19, 38, 0.9);
-      border: 1px solid #1e5b88;
-      border-radius: 10px;
+      background: rgba(3, 18, 36, 0.85);
+      border: 1px solid #225f8c;
+      border-radius: 12px;
       padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 36px 150px 1fr 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
+      font-size: 0.88rem;
     }
 
-    @media (max-width: 640px) {
-      .lb-row {
-        grid-template-columns: 30px 1fr 75px;
-      }
-      .lb-bar-wrap {
-        display: none;
-      }
-    }
-
-    .lb-bar-wrap {
-      height: 18px;
-      background: #020c18;
+    .lb-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #041426;
       border-radius: 999px;
-      border: 1px solid #1e4b70;
-      position: relative;
       overflow: hidden;
     }
 
     .lb-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #06b6d4, #facc15);
+      background: linear-gradient(90deg, #38bdf8, #34d399, #facc15);
       border-radius: 999px;
-      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.6s ease;
     }
 
-    /* Dive Log Table */
+    /* Dive Log Summary & Distribution Curve */
+    .dist-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: rgba(3, 18, 36, 0.85);
+      border: 1px solid #1e5b88;
+      border-radius: 12px;
+    }
+
+    .dist-bar {
+      position: relative;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #38bdf8 55%, #34d399 80%, #facc15 100%);
+      margin: 26px 0 10px;
+    }
+
+    .dist-marker {
+      position: absolute;
+      top: -24px;
+      transform: translateX(-50%);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .dist-marker.you {
+      background: #ffffff;
+      color: #021122;
+      z-index: 2;
+    }
+
+    .dist-marker.avg {
+      top: 26px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-dim);
+      border: 1px solid #38bdf8;
+    }
+
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -597,12 +605,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     th, td {
-      padding: 10px 10px;
-      border-bottom: 1px solid #1a476b;
+      padding: 10px 8px;
+      border-bottom: 1px solid #1a4b73;
       text-align: left;
       vertical-align: top;
     }
@@ -611,86 +619,9 @@
       color: var(--accent-cyan);
       font-size: 0.74rem;
       text-transform: uppercase;
-      background: rgba(4, 18, 34, 0.8);
     }
 
-    /* Distribution Curve Bar */
-    .dist-bar-wrap {
-      margin: 16px 0;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(3, 15, 29, 0.85);
-      border: 1px solid #1e5b88;
-    }
-
-    .dist-track {
-      position: relative;
-      height: 22px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8 0%, #4ade80 35%, #a855f7 65%, #facc15 100%);
-      margin: 12px 0 8px;
-    }
-
-    .dist-marker {
-      position: absolute;
-      top: -6px;
-      width: 10px;
-      height: 34px;
-      border-radius: 4px;
-      transform: translateX(-50%);
-    }
-
-    /* Teacher Studio */
-    .studio-prompt-card {
-      background: rgba(4, 17, 34, 0.85);
-      border: 1px solid #1e5b88;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .studio-tier-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    /* Toast Notification */
-    #toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 340px;
-    }
-
-    .toast {
-      background: #08233f;
-      border: 2px solid var(--accent-cyan);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      animation: popIn 0.25s ease;
-    }
-
-    .room-code-big {
-      font-size: clamp(1.5rem, 5vw, 2.5rem);
-      letter-spacing: 6px;
-      color: var(--accent-gold);
-      background: #031121;
-      border: 2px dashed var(--accent-gold);
-      padding: 12px 24px;
-      border-radius: 12px;
-      display: inline-block;
-      margin: 8px 0;
-    }
-
+    /* IterātED Reporting Box */
     .iterated-box {
       margin-top: 16px;
       padding: 14px;
@@ -703,252 +634,334 @@
       margin-top: 10px;
       padding: 12px;
       background: #020c18;
-      border-radius: 8px;
-      overflow-x: auto;
+      border: 1px solid #1e5b88;
+      border-radius: 10px;
       font-size: 0.74rem;
-      color: #93c5fd;
-      max-height: 240px;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 260px;
+    }
+
+    /* Studio Prompt Editor Cards */
+    .studio-prompt-card {
+      background: rgba(3, 18, 36, 0.85);
+      border: 1px solid #225f8c;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Retro Teacher Login Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 10, 22, 0.82);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #071c34;
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Non-blocking Toast Banner */
+    #toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 1200;
+      background: #06213d;
+      border: 2px solid var(--accent-cyan);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    #toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <!-- Animated Ocean Bubbles & Bioluminescence Canvas -->
+  <!-- Animated Ocean Bubbles & Particles Canvas -->
   <canvas id="ocean-canvas"></canvas>
 
-  <!-- Toast Notifications -->
-  <div id="toast-container"></div>
+  <!-- Toast Notification -->
+  <div id="toast-box" role="status" aria-live="polite"></div>
 
   <div class="app-shell">
-    <!-- Persistent Top Bar -->
-    <header class="top-bar">
-      <div class="brand" id="btn-home-brand" title="Return to Home">
-        <svg width="36" height="28" viewBox="0 0 36 28" aria-hidden="true">
-          <rect x="14" y="2" width="4" height="6" fill="#facc15" />
-          <rect x="14" y="2" width="8" height="3" fill="#facc15" />
-          <rect x="6" y="8" width="22" height="14" rx="6" fill="#facc15" stroke="#08121f" stroke-width="2" />
-          <rect x="2" y="12" width="4" height="6" fill="#fb923c" />
-          <circle cx="14" cy="15" r="3" fill="#22d3ee" stroke="#08121f" stroke-width="1.5" />
-          <circle cx="22" cy="15" r="3" fill="#22d3ee" stroke="#08121f" stroke-width="1.5" />
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="topbar">
+      <button class="brand-btn" id="btn-home-brand" type="button" title="Krillion: Science Dive">
+        <!-- Inline Pixel-Inspired Submarine SVG -->
+        <svg width="40" height="28" viewBox="0 0 40 28" fill="none" aria-hidden="true">
+          <rect x="16" y="3" width="8" height="6" rx="2" fill="#facc15" stroke="#021122" stroke-width="1.5"/>
+          <rect x="19" y="0" width="2" height="4" fill="#38bdf8"/>
+          <rect x="6" y="9" width="28" height="14" rx="7" fill="#facc15" stroke="#021122" stroke-width="1.8"/>
+          <circle cx="15" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+          <circle cx="24" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+          <path d="M2 12 L6 16 L2 20 Z" fill="#fb7185" stroke="#021122" stroke-width="1.2"/>
         </svg>
         <div>
-          <div class="brand-title pixel-font">KRILLION: SCIENCE DIVE</div>
-          <div class="brand-sub">8th Grade Physical Science Reverse-Trivia</div>
+          <div class="brand-title pixel-font">KRILLION</div>
+          <div class="brand-sub">8th Grade Physical Science Dive</div>
         </div>
-      </div>
+      </button>
 
       <div class="top-controls">
-        <button class="btn btn-sm" id="btn-studio-open">Teacher Studio</button>
-        <button class="btn btn-sm" id="btn-mute">🔊 Sound: ON</button>
-        <button class="btn btn-sm hidden" id="btn-exit-home">Exit to Menu</button>
+        <span class="teacher-badge hidden" id="badge-teacher-mode">★ TEACHER MODE</span>
+        <button class="btn btn-sm btn-gold hidden" id="btn-teacher-deck" type="button">Command Deck</button>
+        <button class="btn btn-sm btn-coral hidden" id="btn-teacher-lock" type="button">Lock / Student View</button>
+        <button class="btn btn-sm" id="btn-mute" type="button">🔊 Sound: ON</button>
+        <button class="btn btn-sm hidden" id="btn-exit-home" type="button">Exit</button>
       </div>
     </header>
 
-    <!-- ==================== VIEW 1: HOME / MODE SELECTOR ==================== -->
+    <!-- ==================== TEACHER LOGIN MODAL (HIDDEN BY DEFAULT) ==================== -->
+    <div id="teacher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+      <form class="modal-card" id="teacher-login-form" autocomplete="off">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 id="teacher-modal-title" class="pixel-font" style="font-size: 0.85rem; color: var(--accent-gold);">TEACHER ACCESS</h2>
+          <button type="button" class="btn btn-sm" id="btn-modal-close">✕</button>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-dim);">
+          Authorized teacher login required to host live dives or edit science packs.
+        </p>
+        <div>
+          <label for="teacher-email-input">Teacher Email</label>
+          <input type="text" id="teacher-email-input" placeholder="klynch@mtps.us" required />
+        </div>
+        <div>
+          <label for="teacher-pass-input">Passcode</label>
+          <input type="password" id="teacher-pass-input" placeholder="Enter passcode..." required />
+        </div>
+        <div id="teacher-login-err" class="feedback-msg feedback-err" style="margin-top: 0;"></div>
+        <button type="submit" class="btn btn-gold">Unlock Command Deck</button>
+      </form>
+    </div>
+
+    <!-- ==================== VIEW 1: STUDENT-ONLY JOIN SCREEN ==================== -->
     <main id="view-home">
       <div class="panel">
         <div class="hero-banner">
-          <h1 class="pixel-font">DIVE DEEP. THINK OBSCURE.</h1>
+          <h1 class="pixel-font">JOIN CLASS DIVE</h1>
           <p>
             7 prompts. 25 seconds each. Common answers barely sink your sub—rare physical science gems launch you into the Hadal Trench!
             Watch out for <strong>"Too Clever"</strong> traps (15 pts).
           </p>
         </div>
 
-        <div class="mode-grid">
-          <!-- Solo Dive -->
-          <div class="mode-card">
-            <h2 class="pixel-font">1. SOLO DIVE</h2>
-            <p>Practice or complete an assigned dive on your own. Automatically sends your Dive Log to IterātED.</p>
-            <div>
-              <label for="solo-name">Student Name</label>
-              <input type="text" id="solo-name" placeholder="e.g. Alex M." maxlength="28" />
-            </div>
-            <div>
-              <label for="solo-pack">Science Pack</label>
-              <select id="solo-pack"></select>
-            </div>
-            <button class="btn btn-gold" id="btn-start-solo">Start Solo Dive</button>
-          </div>
-
-          <!-- Join Live Class -->
-          <div class="mode-card">
-            <h2 class="pixel-font">2. JOIN LIVE CLASS</h2>
-            <p>Enter your teacher's 4-letter Room Code to compete live against classmates on the submarine leaderboard.</p>
+        <div class="student-join-wrap">
+          <form class="mode-card" id="student-join-form" autocomplete="off">
+            <h2 class="pixel-font" style="text-align: center;">ENTER DIVE BAY</h2>
+            <p style="text-align: center;">Enter your name and the 4-letter Room Code on the board to join your class.</p>
             <div>
               <label for="join-name">Student Name</label>
-              <input type="text" id="join-name" placeholder="e.g. Jordan K." maxlength="28" />
+              <input type="text" id="join-name" placeholder="e.g. Jordan K." maxlength="28" required />
             </div>
             <div>
-              <label for="join-code">4-Letter Room Code</label>
-              <input type="text" id="join-code" placeholder="e.g. ABCD" maxlength="4" style="text-transform: uppercase; letter-spacing: 4px; font-weight: 700;" />
+              <label for="join-code">4-Letter Class Room Code</label>
+              <input type="text" id="join-code" placeholder="e.g. ABCD" maxlength="4" required style="text-transform: uppercase; letter-spacing: 6px; font-weight: 700; text-align: center; font-size: 1.2rem;" />
             </div>
-            <button class="btn btn-cyan" id="btn-join-live">Join Dive Room</button>
-          </div>
-
-          <!-- Host Live Class -->
-          <div class="mode-card">
-            <h2 class="pixel-font">3. HOST LIVE CLASS</h2>
-            <p>Teacher Projector View! Spin up a serverless room code, control each round, and display the live depth leaderboard.</p>
-            <div>
-              <label for="host-pack">Select Pack to Host</label>
-              <select id="host-pack"></select>
-            </div>
-            <div style="font-size: 0.76rem; color: var(--text-dim);">
-              Tip: Add <code>?pack=my-pack.json</code> to your GitHub Pages URL to auto-load custom packs.
-            </div>
-            <button class="btn btn-mint" id="btn-host-live">Create Live Room</button>
-          </div>
+            <button type="submit" class="btn btn-gold pixel-font" id="btn-join-live" style="font-size: 0.85rem; padding: 14px;">JOIN CLASS DIVE</button>
+          </form>
         </div>
       </div>
     </main>
 
-    <!-- ==================== VIEW 2: STUDENT GAMEPLAY (SOLO & LIVE JOIN) ==================== -->
-    <section id="view-play" class="hidden">
-      <div class="game-layout">
-        <!-- Main Gameplay Panel -->
-        <div class="panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+    <!-- ==================== VIEW 1B: TEACHER COMMAND DECK (RESTRICTED) ==================== -->
+    <section id="view-teacher" class="hidden">
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid #1e5b88; padding-bottom: 12px;">
           <div>
-            <div class="round-header">
-              <div class="pill" id="play-round-pill">ROUND 1 / 7</div>
-              <div class="pill" id="play-pack-pill">Physical Science All-Stars</div>
-              <div class="pill" id="play-score-pill" style="color: var(--accent-gold); border-color: rgba(250,204,21,0.5);">0 PTS (0 m)</div>
-            </div>
+            <h2 class="pixel-font" style="color: var(--accent-gold); font-size: 1rem;">TEACHER COMMAND DECK</h2>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">
+              Authenticated as <strong style="color: var(--accent-cyan);">klynch@mtps.us</strong>
+            </p>
+          </div>
+          <button class="btn btn-sm btn-coral" id="btn-deck-lock" type="button">Lock / Return to Student View</button>
+        </div>
 
-            <!-- Waiting in Live Lobby Banner -->
-            <div id="live-wait-box" class="hidden" style="text-align: center; padding: 36px 12px;">
-              <div class="pixel-font" style="color: var(--accent-cyan); font-size: 1rem; margin-bottom: 12px;">DOCKED IN DIVE BAY</div>
-              <p id="live-wait-msg" style="color: var(--text-dim); margin-bottom: 14px;">Connected! Waiting for teacher to launch the dive...</p>
-              <div class="pill" id="live-wait-room">ROOM: ----</div>
+        <div class="mode-grid">
+          <!-- Host Live Class -->
+          <div class="mode-card">
+            <h2 class="pixel-font">1. HOST LIVE CLASS</h2>
+            <p>Projector View! Spin up a 4-letter room code, sync all 7 rounds, view the live submarine leaderboard, and export CSV results.</p>
+            <div>
+              <label for="host-pack">Select Pack to Host</label>
+              <select id="host-pack"></select>
             </div>
+            <button class="btn btn-mint" id="btn-host-live" type="button">Create Live Room</button>
+          </div>
 
-            <!-- Active Prompt Area -->
-            <div id="active-prompt-area">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.82rem;">
-                <span>TIME REMAINING</span>
-                <span id="timer-text" class="pixel-font" style="color: var(--accent-cyan); font-size: 0.85rem;">25.0s</span>
+          <!-- Teacher Category Studio -->
+          <div class="mode-card">
+            <h2 class="pixel-font">2. CATEGORY STUDIO</h2>
+            <p>Create or customize 7-prompt science packs, edit all 6 rarity tiers & aliases, and import/export JSON for GitHub Pages.</p>
+            <div style="font-size: 0.76rem; color: var(--text-dim);">
+              Tip: Load any repo JSON pack automatically via <code>?pack=my-pack.json</code>.
+            </div>
+            <button class="btn btn-cyan" id="btn-studio-open" type="button">Open Category Studio</button>
+          </div>
+
+          <!-- Teacher Preview Dive (Test Only) -->
+          <div class="mode-card">
+            <h2 class="pixel-font">3. TEACHER PREVIEW</h2>
+            <p>Test a science pack solo before class. Clearly badged as Teacher Preview and does not submit to IterātED.</p>
+            <div>
+              <label for="preview-pack">Select Pack to Preview</label>
+              <select id="preview-pack"></select>
+            </div>
+            <button class="btn btn-gold" id="btn-start-preview" type="button">Launch Teacher Preview</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: STUDENT GAMEPLAY (LIVE JOIN & TEACHER PREVIEW) ==================== -->
+    <section id="view-play" class="hidden">
+      <div class="panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <span class="pill" id="play-round-pill">ROUND 1 / 7</span>
+            <span class="pill" id="play-pack-pill">Pack</span>
+          </div>
+          <span class="pill" id="play-score-pill" style="color: var(--accent-gold);">0 PTS (0 m)</span>
+        </div>
+
+        <div class="play-grid">
+          <!-- Left Submarine Depth Gauge -->
+          <aside class="depth-column" aria-label="Submarine Depth Gauge">
+            <div class="depth-readout" id="gauge-zone">Sunlight<br>Zone</div>
+            <div class="depth-track">
+              <div class="depth-line"></div>
+              <div class="sub-sprite" id="sub-sprite">
+                <svg width="56" height="38" viewBox="0 0 40 28" fill="none">
+                  <rect x="16" y="3" width="8" height="6" rx="2" fill="#facc15" stroke="#021122" stroke-width="1.5"/>
+                  <rect x="19" y="0" width="2" height="4" fill="#38bdf8"/>
+                  <rect x="6" y="9" width="28" height="14" rx="7" fill="#facc15" stroke="#021122" stroke-width="1.8"/>
+                  <circle cx="15" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+                  <circle cx="24" cy="16" r="3.2" fill="#38bdf8" stroke="#021122" stroke-width="1.4"/>
+                  <path d="M2 12 L6 16 L2 20 Z" fill="#fb7185" stroke="#021122" stroke-width="1.2"/>
+                </svg>
               </div>
-              <div class="timer-bar-wrap">
-                <div class="timer-bar-fill" id="timer-bar-fill"></div>
+            </div>
+            <div class="depth-readout" id="gauge-meters">0 m</div>
+          </aside>
+
+          <!-- Right Prompt & Input Area -->
+          <div>
+            <!-- Live Waiting Lobby -->
+            <div id="live-wait-box" class="prompt-box hidden" style="padding: 36px 18px;">
+              <div class="pixel-font" style="color: var(--accent-gold); font-size: 0.95rem; margin-bottom: 12px;" id="live-wait-room">ROOM: ----</div>
+              <p style="color: var(--text-dim); font-size: 0.9rem;" id="live-wait-msg">Connecting to teacher's submarine bridge...</p>
+            </div>
+
+            <!-- Active Prompt UI -->
+            <div id="active-prompt-area">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span style="color: var(--text-dim);">TIME REMAINING</span>
+                <span class="pixel-font" id="timer-text" style="color: var(--accent-mint); font-size: 0.85rem;">25s</span>
+              </div>
+              <div class="timer-wrap">
+                <div class="timer-bar" id="timer-bar"></div>
               </div>
 
               <div class="prompt-box">
                 <div class="prompt-text" id="prompt-text">Loading prompt...</div>
               </div>
 
-              <form class="guess-form" id="guess-form" autocomplete="off">
-                <input type="text" id="guess-input" placeholder="Type an obscure science answer & press Enter..." autocomplete="off" />
+              <form id="guess-form" class="guess-row" autocomplete="off">
+                <input type="text" id="guess-input" placeholder="Type your science answer & press Enter..." autocomplete="off" spellcheck="false" />
                 <button type="submit" class="btn btn-gold" id="btn-submit-guess">DIVE!</button>
               </form>
+              <div id="guess-feedback" class="feedback-msg"></div>
 
-              <div class="feedback-msg" id="guess-feedback"></div>
-            </div>
-
-            <!-- Between-Round Rarity Reveal -->
-            <div id="reveal-card" class="reveal-card hidden">
-              <div class="tier-badge pixel-font" id="reveal-tier-badge">ONE IN A KRILLION</div>
-              <div style="font-size: 1.15rem; font-weight: 700; margin-bottom: 4px;" id="reveal-answer-text">Tungsten</div>
-              <div style="font-size: 0.92rem; color: var(--accent-gold); font-weight: 700;" id="reveal-points-text">+100 pts • +1,000 m</div>
-              <div id="reveal-clever-callout" class="clever-callout hidden">
-                TOO CLEVER! Everyone tries that one! (Only 15 pts)
-              </div>
-              <div class="krillion-examples" id="reveal-examples"></div>
-              <div style="margin-top: 14px;">
-                <button class="btn btn-cyan" id="btn-next-round">Next Dive →</button>
-                <div id="live-next-wait" class="hidden" style="font-size: 0.82rem; color: var(--text-dim); margin-top: 8px;">
-                  Waiting for teacher to launch the next prompt...
+              <!-- Reveal Card After Accepted Guess or Timeout -->
+              <div id="reveal-card" class="reveal-card hidden">
+                <div id="reveal-tier-badge" class="tier-badge pixel-font">TIER</div>
+                <div id="reveal-answer-line" style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;"></div>
+                <div id="reveal-points-line" style="font-size: 0.88rem; color: var(--accent-cyan);"></div>
+                <div id="reveal-krillion-hints" class="krillion-hints"></div>
+                <div style="margin-top: 16px;">
+                  <button class="btn btn-mint hidden" id="btn-next-round" type="button">Next Dive →</button>
+                  <div id="live-next-wait" style="font-size: 0.82rem; color: var(--text-dim);" class="hidden">
+                    Waiting for teacher to launch the next prompt...
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <!-- Tier Legend Footer -->
-          <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid #163d61; font-size: 0.7rem;">
-            <span style="color: var(--tier-plankton);">Plankton 10</span> •
-            <span style="color: var(--tier-clever);">Too Clever 15</span> •
-            <span style="color: var(--tier-schooler);">Schooler 30</span> •
-            <span style="color: var(--tier-rare);">Rare 60</span> •
-            <span style="color: var(--tier-deep);">Deep Cut 85</span> •
-            <span style="color: var(--tier-krillion);">Krillion 100</span>
-          </div>
         </div>
-
-        <!-- Persistent Ocean Depth Meter -->
-        <aside class="panel depth-meter-panel">
-          <div class="depth-readout">
-            <div class="meters pixel-font" id="depth-meters-text">0 m</div>
-            <div class="zone-label" id="depth-zone-text">Sunlight Zone</div>
-          </div>
-
-          <div class="depth-track" id="depth-track">
-            <div class="depth-zone-tick" style="top: 0%;">0m</div>
-            <div class="depth-zone-tick" style="top: 14.3%;">1,000m</div>
-            <div class="depth-zone-tick" style="top: 35.7%;">2,500m</div>
-            <div class="depth-zone-tick" style="top: 64.3%;">4,500m</div>
-            <div class="depth-zone-tick" style="top: 85.7%;">6,000m</div>
-
-            <!-- Pixel Yellow Submarine SVG -->
-            <div class="sub-marker" id="sub-marker">
-              <svg width="40" height="28" viewBox="0 0 40 28" aria-label="Yellow Submarine">
-                <rect x="16" y="2" width="4" height="6" fill="#facc15" />
-                <rect x="16" y="2" width="8" height="3" fill="#facc15" />
-                <rect x="7" y="8" width="24" height="14" rx="6" fill="#facc15" stroke="#08121f" stroke-width="2" />
-                <rect x="2" y="12" width="5" height="6" fill="#fb923c" />
-                <circle cx="15" cy="15" r="3" fill="#22d3ee" stroke="#08121f" stroke-width="1.5" />
-                <circle cx="24" cy="15" r="3" fill="#22d3ee" stroke="#08121f" stroke-width="1.5" />
-              </svg>
-            </div>
-          </div>
-
-          <div style="font-size: 0.68rem; color: var(--text-dim); text-align: center; margin-top: 8px;">
-            MAX: 7,000 m
-          </div>
-        </aside>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: HOST LIVE CLASS (TEACHER PROJECTOR) ==================== -->
+    <!-- ==================== VIEW 3: TEACHER LIVE HOST PROJECTOR ==================== -->
     <section id="view-host" class="hidden">
       <div class="panel">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #1e5b88; padding-bottom: 14px;">
           <div>
-            <div class="pixel-font" style="color: var(--accent-cyan); font-size: 0.9rem;">LIVE CLASSROOM BRIDGE</div>
-            <div id="host-pack-title" style="font-size: 0.85rem; color: var(--text-dim); margin-top: 4px;">Pack: ---</div>
-          </div>
-          <div style="text-align: center;">
-            <div style="font-size: 0.72rem; color: var(--text-dim);">STUDENT ROOM CODE</div>
+            <div class="pixel-font" style="font-size: 0.78rem; color: var(--accent-cyan); margin-bottom: 6px;">LIVE CLASS ROOM CODE</div>
             <div class="room-code-big pixel-font" id="host-room-code">----</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 6px;" id="host-pack-title">Pack: ---</div>
           </div>
+
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-gold" id="btn-host-start">Start Live Dive</button>
-            <button class="btn btn-cyan hidden" id="btn-host-next">Next Prompt →</button>
-            <button class="btn btn-coral btn-sm" id="btn-host-close">End Room</button>
+            <button class="btn btn-gold" id="btn-host-start" type="button">Start Live Dive</button>
+            <button class="btn btn-cyan hidden" id="btn-host-next" type="button">Next Prompt →</button>
+            <button class="btn btn-mint btn-sm hidden" id="btn-host-csv" type="button">Export CSV</button>
+            <button class="btn btn-coral btn-sm" id="btn-host-close" type="button">End Room</button>
           </div>
         </div>
 
-        <!-- Host Active Prompt Display -->
-        <div id="host-prompt-banner" class="hidden" style="margin-top: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span class="pill" id="host-round-pill">ROUND 1 / 7</span>
-            <span class="pixel-font" id="host-timer-text" style="color: var(--accent-gold); font-size: 0.95rem;">25.0s</span>
+        <!-- Active Host Prompt Banner -->
+        <div id="host-prompt-banner" class="prompt-box hidden" style="margin-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem;">
+            <span class="pill" id="host-round-label">ROUND 1 / 7</span>
+            <span class="pixel-font" id="host-timer-label" style="color: var(--accent-gold);">25s</span>
           </div>
-          <div class="timer-bar-wrap">
-            <div class="timer-bar-fill" id="host-timer-bar"></div>
-          </div>
-          <div class="prompt-box">
-            <div class="prompt-text" id="host-prompt-text">Prompt appears here</div>
-          </div>
-          <div id="host-krillion-reveal" class="hidden" style="text-align: center; font-size: 0.86rem; color: var(--accent-gold); margin-bottom: 10px;"></div>
+          <div class="prompt-text" id="host-prompt-text">---</div>
         </div>
 
         <!-- Live Submarine Depth Leaderboard -->
         <div style="margin-top: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 class="pixel-font" style="font-size: 0.82rem; color: var(--accent-gold);">LIVE SUBMARINE DEPTH LEADERBOARD</h3>
+            <h3 class="pixel-font" style="font-size: 0.78rem; color: var(--accent-mint);">LIVE SUBMARINE LEADERBOARD</h3>
             <span class="pill" id="host-player-count">0 Divers Connected</span>
           </div>
           <div class="leaderboard-list" id="host-leaderboard">
-            <div style="text-align: center; padding: 24px; color: var(--text-dim); font-size: 0.85rem;">
-              Waiting for students to join with the Room Code...
+            <div style="text-align: center; color: var(--text-dim); padding: 24px; font-size: 0.86rem;">
+              Waiting for students to join with the 4-letter Room Code above...
             </div>
           </div>
         </div>
@@ -958,30 +971,30 @@
     <!-- ==================== VIEW 4: END-OF-RUN DIVE LOG ==================== -->
     <section id="view-log" class="hidden">
       <div class="panel">
-        <div style="text-align: center; margin-bottom: 18px;">
-          <div class="pixel-font" style="color: var(--accent-cyan); font-size: 0.85rem;">DIVE COMPLETE — OFFICIAL DIVE LOG</div>
-          <h2 class="pixel-font" id="log-rank-title" style="color: var(--accent-gold); font-size: clamp(1.1rem, 3vw, 1.6rem); margin: 10px 0;">ONE IN A KRILLION</h2>
-          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
+        <div style="text-align: center; margin-bottom: 16px;">
+          <div style="font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase;">DIVE COMPLETE — OVERALL RANK</div>
+          <h2 class="pixel-font" id="log-rank-title" style="font-size: clamp(1.1rem, 3.5vw, 1.6rem); color: var(--accent-gold); margin: 8px 0;">One in a Krillion</h2>
+          <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
             <div class="pill" id="log-total-score" style="font-size: 0.9rem; color: var(--accent-gold);">0 / 700 PTS</div>
             <div class="pill" id="log-total-depth" style="font-size: 0.9rem;">0 m</div>
             <div class="pill" id="log-zone-reached" style="font-size: 0.9rem; color: var(--accent-mint);">Sunlight Zone</div>
+            <div class="pill hidden" id="log-class-rank" style="font-size: 0.9rem; color: var(--accent-purple); border-color: rgba(192,132,252,0.5);">Class Rank: #1 / 1</div>
           </div>
         </div>
 
-        <!-- Distribution / Comparison Bar -->
-        <div class="dist-bar-wrap">
-          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-dim);">
-            <span>0 m (Plankton)</span>
-            <span id="log-comparison-label" style="color: var(--text-main); font-weight: 700;">Your Dive vs. Benchmark</span>
-            <span>7,000 m (Krillion)</span>
+        <!-- Distribution Comparison Bar -->
+        <div class="dist-wrap">
+          <div style="font-size: 0.78rem; color: var(--text-dim); text-align: center;" id="log-comparison-label">
+            Your Dive vs. Class Average
           </div>
-          <div class="dist-track">
-            <div class="dist-marker" id="dist-avg-marker" style="left: 42%; background: #fff; opacity: 0.75;" title="Benchmark / Class Average"></div>
-            <div class="dist-marker" id="dist-you-marker" style="left: 50%; background: #facc15; border: 2px solid #08121f;" title="Your Depth"></div>
+          <div class="dist-bar">
+            <div class="dist-marker you" id="dist-you-marker" style="left: 50%;">YOU</div>
+            <div class="dist-marker avg" id="dist-avg-marker" style="left: 38%;">AVG</div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim);">
-            <span>White Bar = Benchmark / Class Avg</span>
-            <span style="color: var(--accent-gold);">Gold Bar = You</span>
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); margin-top: 24px;">
+            <span>0 pts (Surface)</span>
+            <span>350 pts (Midnight)</span>
+            <span>700 pts (Hadal Trench)</span>
           </div>
         </div>
 
@@ -993,9 +1006,9 @@
                 <th>#</th>
                 <th>Prompt</th>
                 <th>Your Guess</th>
-                <th>Tier Hit</th>
-                <th>Depth</th>
-                <th>Missed 100-pt Gems</th>
+                <th>Tier</th>
+                <th>Score</th>
+                <th>100-pt Krillion Examples</th>
               </tr>
             </thead>
             <tbody id="log-table-body"></tbody>
@@ -1003,22 +1016,22 @@
         </div>
 
         <!-- IterātED Bridge Status & Payload Inspector -->
-        <div class="iterated-box">
+        <div class="iterated-box" id="iterated-box">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
             <div style="font-size: 0.85rem; color: #6ee7b7; font-weight: 700;" id="iterated-status">
-              ✓ Results sent to IterātED
+              ✓ Progress Sent to IterātED
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-sm btn-mint" id="btn-resend-iterated">Resend Results</button>
-              <button class="btn btn-sm" id="btn-toggle-payload">Preview IterātED Payload</button>
+              <button class="btn btn-sm btn-mint" id="btn-resend-iterated" type="button">Resend Results</button>
+              <button class="btn btn-sm hidden" id="btn-toggle-payload" type="button">Preview Payload</button>
             </div>
           </div>
           <pre id="iterated-payload-pre" class="payload-pre hidden"></pre>
         </div>
 
         <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
-          <button class="btn btn-gold" id="btn-play-again">Dive Again</button>
-          <button class="btn" id="btn-log-home">Back to Menu</button>
+          <button class="btn btn-gold hidden" id="btn-play-again" type="button">Preview Again</button>
+          <button class="btn" id="btn-log-home" type="button">Back to Join Screen</button>
         </div>
       </div>
     </section>
@@ -1026,39 +1039,54 @@
     <!-- ==================== VIEW 5: TEACHER CATEGORY STUDIO ==================== -->
     <section id="view-studio" class="hidden">
       <div class="panel">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
-          <div>
-            <h2 class="pixel-font" style="color: var(--accent-gold); font-size: 0.95rem;">TEACHER CATEGORY STUDIO</h2>
-            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 4px;">
-              Create or customize 7-prompt packs. Use <code>answer|alias1|alias2</code> separated by commas.
-            </p>
-          </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;">
+          <h2 class="pixel-font" style="font-size: 0.95rem; color: var(--accent-cyan);">TEACHER CATEGORY STUDIO</h2>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-sm btn-cyan" id="btn-studio-new">+ New Blank Pack</button>
-            <button class="btn btn-sm" id="btn-studio-import">Import JSON</button>
-            <input type="file" id="studio-import-file" accept=".json" class="hidden" />
-            <button class="btn btn-sm btn-gold" id="btn-studio-export">Export JSON</button>
-            <button class="btn btn-sm btn-mint" id="btn-studio-save">Save Pack</button>
+            <button class="btn btn-sm btn-gold" id="btn-studio-new" type="button">+ New 7-Prompt Pack</button>
+            <button class="btn btn-sm btn-cyan" id="btn-studio-import" type="button">Import JSON</button>
+            <button class="btn btn-sm btn-mint" id="btn-studio-export" type="button">Export JSON</button>
+            <input type="file" id="studio-file-input" accept=".json" class="hidden" />
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;">
           <div>
-            <label for="studio-load-select">Load Existing Pack to Edit / Duplicate</label>
+            <label for="studio-load-select">Load Existing Pack</label>
             <select id="studio-load-select"></select>
           </div>
           <div>
             <label for="studio-pack-title">Pack Title</label>
-            <input type="text" id="studio-pack-title" placeholder="e.g. Unit 4: Waves & Light" />
+            <input type="text" id="studio-pack-title" placeholder="e.g. Unit 4: Chemical Reactions" />
           </div>
         </div>
 
+        <p style="font-size: 0.78rem; color: var(--text-dim); margin-bottom: 14px;">
+          Separate entries with commas. Add aliases with a vertical bar <code>|</code> (e.g., <code>Sodium|Na</code>).
+        </p>
+
         <div id="studio-prompts-container"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn btn-coral btn-sm hidden" id="btn-studio-delete" type="button">Delete Custom Pack</button>
+          <button class="btn btn-mint" id="btn-studio-save" type="button">Save Pack to Browser</button>
+        </div>
       </div>
     </section>
   </div>
 
   <script>
+    /*************************************************************************
+     * 0. TEACHER ACCESS CONFIGURATION (EDITABLE)
+     *************************************************************************/
+    const TEACHER_CONFIG = {
+      allowedEmail: "klynch@mtps.us",
+      passcode: "science8", // Change this anytime
+      parentOrigin: "https://custom.scienceclass.rocks"
+    };
+
+    const TEACHER_SESSION_KEY = "krillion_teacher_unlocked_v1";
+    let isTeacherUnlocked = false;
+
     /*************************************************************************
      * 1. ITERĀTED SIMULATION BRIDGE (EXACT CONTRACT — NO FIREBASE!)
      *************************************************************************/
@@ -1067,7 +1095,7 @@
       if (simData !== null && simData !== undefined) {
         message.simData = simData;
       }
-      const parentOrigin = "https://custom.scienceclass.rocks";
+      const parentOrigin = TEACHER_CONFIG.parentOrigin;
       try {
         window.parent.postMessage(message, parentOrigin);
       } catch (err) {
@@ -1078,284 +1106,287 @@
     /*************************************************************************
      * 2. RARITY TIERS & OCEAN ZONES CONFIGURATION
      *************************************************************************/
-    const TIERS = {
-      miss:     { key: "miss",     name: "Miss",              points: 0,   depth: 0,    color: "#64748b" },
-      plankton: { key: "plankton", name: "Plankton",          points: 10,  depth: 100,  color: "#38bdf8" },
-      clever:   { key: "clever",   name: "Too Clever",        points: 15,  depth: 150,  color: "#fb923c" },
-      schooler: { key: "schooler", name: "Schooler",          points: 30,  depth: 300,  color: "#4ade80" },
-      rare:     { key: "rare",     name: "Rare",              points: 60,  depth: 600,  color: "#a855f7" },
-      deep:     { key: "deep",     name: "Deep Cut",          points: 85,  depth: 850,  color: "#ec4899" },
-      krillion: { key: "krillion", name: "One in a Krillion", points: 100, depth: 1000, color: "#facc15" }
-    };
+    const ROUND_SECONDS = 25;
 
-    const TIER_ORDER = ["plankton", "clever", "schooler", "rare", "deep", "krillion"];
+    const TIERS = {
+      0:   { name: "Miss",              points: 0,   depth: 0,    color: "#fb7185", bg: "rgba(251, 113, 133, 0.14)" },
+      10:  { name: "Plankton",          points: 10,  depth: 100,  color: "#94a3b8", bg: "rgba(148, 163, 184, 0.14)" },
+      15:  { name: "Too Clever",        points: 15,  depth: 150,  color: "#f97316", bg: "rgba(249, 115, 22, 0.16)"  },
+      30:  { name: "Schooler",          points: 30,  depth: 300,  color: "#38bdf8", bg: "rgba(56, 189, 248, 0.16)"  },
+      60:  { name: "Rare",              points: 60,  depth: 600,  color: "#34d399", bg: "rgba(52, 211, 153, 0.16)"  },
+      85:  { name: "Deep Cut",          points: 85,  depth: 850,  color: "#c084fc", bg: "rgba(192, 132, 252, 0.16)" },
+      100: { name: "One in a Krillion", points: 100, depth: 1000, color: "#facc15", bg: "rgba(250, 204, 21, 0.2)"   }
+    };
 
     function getOceanZone(depthMeters) {
       if (depthMeters < 1000) return "Sunlight Zone";
       if (depthMeters < 2500) return "Twilight Zone";
-      if (depthMeters < 4500) return "Midnight Zone";
-      if (depthMeters < 6000) return "Abyssal Zone";
+      if (depthMeters < 4000) return "Midnight Zone";
+      if (depthMeters < 5500) return "Abyssal Zone";
       return "Hadal Trench";
     }
 
     function getOverallRank(score) {
       if (score <= 150) return "Plankton";
-      if (score <= 250) return "Schooler";
-      if (score <= 350) return "Deep Diver";
-      if (score <= 449) return "Abyssal Explorer";
+      if (score <= 275) return "Schooler";
+      if (score <= 375) return "Deep Diver";
+      if (score <= 449) return "Abyssal Ace";
       return "One in a Krillion";
     }
 
     /*************************************************************************
-     * 3. PRE-LOADED 8TH GRADE PHYSICAL SCIENCE PACKS (3 FULL PACKS = 21 PROMPTS)
+     * 3. PRE-LOADED 8TH GRADE PHYSICAL SCIENCE PACKS (3 PACKS = 21 PROMPTS)
      * Format per tier: array of "Canonical|alias1|alias2"
      *************************************************************************/
-    const DEFAULT_PACKS = [
+    const BUILTIN_PACKS = [
       {
-        id: "pack-all-stars",
-        title: "Physical Science All-Stars",
+        id: "pack-matter-atoms",
+        title: "Matter, Atoms & Periodic Table",
+        builtin: true,
         prompts: [
           {
-            prompt: "Name an element on the Periodic Table",
+            prompt: "Name an element on the Periodic Table.",
             tiers: {
-              plankton: ["Oxygen|O", "Hydrogen|H", "Carbon|C", "Gold|Au", "Iron|Fe", "Helium|He", "Nitrogen|N"],
-              clever:   ["Einsteinium|Es", "Oganesson|Og", "Uranium|U", "Mercury|Hg", "Plutonium|Pu"],
-              schooler: ["Sodium|Na", "Chlorine|Cl", "Silver|Ag", "Copper|Cu", "Aluminum|Aluminium|Al", "Calcium|Ca", "Neon|Ne", "Zinc|Zn", "Potassium|K"],
-              rare:     ["Tungsten|W", "Cobalt|Co", "Titanium|Ti", "Argon|Ar", "Boron|B", "Silicon|Si", "Barium|Ba", "Chromium|Cr"],
-              deep:     ["Antimony|Sb", "Bismuth|Bi", "Molybdenum|Mo", "Selenium|Se", "Strontium|Sr", "Vanadium|V", "Zirconium|Zr"],
-              krillion: ["Praseodymium|Pr", "Ruthenium|Ru", "Hafnium|Hf", "Ytterbium|Yb", "Tellurium|Te", "Osmium|Os", "Rhenium|Re"]
+              10:  ["Hydrogen|H", "Oxygen|O", "Carbon|C", "Gold|Au", "Silver|Ag", "Iron|Fe", "Helium|He"],
+              15:  ["Uranium|U", "Plutonium|Pu", "Einsteinium|Es", "Oganesson|Og", "Krypton|Kr", "Mercury|Hg"],
+              30:  ["Nitrogen|N", "Sodium|Na", "Chlorine|Cl", "Copper|Cu", "Aluminum|Aluminium|Al", "Calcium|Ca", "Neon|Ne", "Zinc|Zn", "Lead|Pb", "Potassium|K"],
+              60:  ["Magnesium|Mg", "Silicon|Si", "Phosphorus|P", "Sulfur|Sulphur|S", "Argon|Ar", "Titanium|Ti", "Nickel|Ni", "Cobalt|Co", "Tin|Sn", "Boron|B", "Fluorine|F", "Lithium|Li", "Iodine|I"],
+              85:  ["Beryllium|Be", "Scandium|Sc", "Vanadium|V", "Chromium|Cr", "Manganese|Mn", "Gallium|Ga", "Germanium|Ge", "Arsenic|As", "Selenium|Se", "Bromine|Br", "Strontium|Sr", "Tungsten|W", "Bismuth|Bi", "Antimony|Sb"],
+              100: ["Praseodymium|Pr", "Molybdenum|Mo", "Ruthenium|Ru", "Tellurium|Te", "Hafnium|Hf", "Tantalum|Ta", "Rhenium|Re", "Iridium|Ir", "Thallium|Tl", "Gadolinium|Gd", "Ytterbium|Yb", "Zirconium|Zr", "Niobium|Nb", "Indium|In"]
             }
           },
           {
-            prompt: "Name a unit of measurement used in science",
+            prompt: "Name a state of matter or a phase change.",
             tiers: {
-              plankton: ["Meter|Meters|m", "Gram|Grams|g", "Liter|Liters|L", "Second|Seconds|s", "Inch|Inches", "Pound|Pounds|lb"],
-              clever:   ["Light-year|Lightyear|Light year", "Parsec", "Kelvin|K", "Joule|Joules|J"],
-              schooler: ["Kilogram|Kilograms|kg", "Centimeter|Centimeters|cm", "Milliliter|Milliliters|mL", "Newton|Newtons|N", "Celsius|C", "Watt|Watts|W", "Volt|Volts|V", "Hertz|Hz"],
-              rare:     ["Ampere|Amperes|Amp|Amps|A", "Ohm|Ohms", "Pascal|Pascals|Pa", "Mole|Moles|mol", "Decibel|Decibels|dB", "Calorie|Calories|cal"],
-              deep:     ["Coulomb|Coulombs", "Tesla|T", "Candela|cd", "Angstrom|Angstroms", "Bar|Bars", "Atmosphere|atm"],
-              krillion: ["Becquerel|Bq", "Sievert|Sv", "Weber|Wb", "Henry|H", "Farad|F", "Lux|lx"]
+              10:  ["Solid", "Liquid", "Gas", "Melting|Melt", "Freezing|Freeze", "Evaporation|Evaporating"],
+              15:  ["Plasma", "Bose-Einstein Condensate|BEC|Bose Einstein Condensate", "Sublimation|Subliming"],
+              30:  ["Condensation|Condensing", "Boiling|Boil", "Vaporization|Vaporizing"],
+              60:  ["Deposition", "Ionization", "Frost", "Steam|Water Vapor"],
+              85:  ["Deionization|Recombination", "Supercritical Fluid", "Solidification", "Liquefaction"],
+              100: ["Degenerate Matter", "Quark-Gluon Plasma|Quark Gluon Plasma", "Superfluid", "Time Crystal", "Fermionic Condensate", "Amorphous Solid"]
             }
           },
           {
-            prompt: "Name a form or type of energy",
+            prompt: "Name a metal element.",
             tiers: {
-              plankton: ["Kinetic|Kinetic energy", "Potential|Potential energy", "Thermal|Heat|Heat energy|Thermal energy", "Light|Light energy", "Electrical|Electricity|Electrical energy"],
-              clever:   ["Nuclear|Nuclear energy", "Dark energy", "Antimatter"],
-              schooler: ["Chemical|Chemical energy", "Sound|Sound energy|Acoustic", "Mechanical|Mechanical energy", "Solar|Solar energy", "Gravitational|Gravitational potential"],
-              rare:     ["Elastic|Elastic potential", "Radiant|Radiant energy", "Electromagnetic|EM energy", "Magnetic|Magnetic energy", "Geothermal"],
-              deep:     ["Hydroelectric", "Biomass", "Tidal|Tidal energy", "Ionization|Ionization energy", "Activation|Activation energy"],
-              krillion: ["Zero-point|Zero point energy", "Binding|Binding energy", "Rest mass|Mass energy", "Piezoelectric", "Osmotic|Osmotic energy"]
+              10:  ["Iron|Fe", "Gold|Au", "Silver|Ag", "Copper|Cu", "Aluminum|Aluminium|Al"],
+              15:  ["Mercury|Hg", "Titanium|Ti", "Platinum|Pt", "Uranium|U"],
+              30:  ["Zinc|Zn", "Nickel|Ni", "Tin|Sn", "Lead|Pb", "Sodium|Na", "Calcium|Ca", "Potassium|K", "Lithium|Li"],
+              60:  ["Magnesium|Mg", "Chromium|Cr", "Cobalt|Co", "Tungsten|W", "Manganese|Mn", "Barium|Ba", "Strontium|Sr"],
+              85:  ["Gallium|Ga", "Cadmium|Cd", "Bismuth|Bi", "Vanadium|V", "Beryllium|Be", "Cesium|Caesium|Cs", "Rubidium|Rb", "Palladium|Pd"],
+              100: ["Osmium|Os", "Rhodium|Rh", "Iridium|Ir", "Tantalum|Ta", "Hafnium|Hf", "Indium|In", "Molybdenum|Mo", "Scandium|Sc", "Zirconium|Zr", "Yttrium|Y"]
             }
           },
           {
-            prompt: "Name a simple machine or a real-world example of one",
+            prompt: "Name a nonmetal or noble gas element.",
             tiers: {
-              plankton: ["Lever", "Pulley", "Wheel and axle|Wheel", "Inclined plane|Ramp", "Wedge", "Screw"],
-              clever:   ["Catapult", "Rube Goldberg", "Seesaw|Teeter totter", "Scissors"],
-              schooler: ["Knife|Blade", "Ax|Axe", "Stairs|Staircase", "Flagpole", "Doorknob", "Crowbar", "Hammer", "Slide"],
-              rare:     ["Bottle opener", "Wheelbarrow", "Nutcracker", "Tweezers", "Zipper", "Jar lid", "Bicycle pedal"],
-              deep:     ["Corkscrew", "Block and tackle", "Capstan", "Winch", "Chisel", "Doorstop", "Fishing rod"],
-              krillion: ["Archimedes screw", "Turnbuckle", "Compound pulley", "Trebuchets|Trebuchet", "Plowshare|Plow", "Gaff"]
+              10:  ["Oxygen|O", "Hydrogen|H", "Carbon|C", "Helium|He", "Nitrogen|N"],
+              15:  ["Krypton|Kr", "Xenon|Xe", "Radon|Rn", "Oganesson|Og"],
+              30:  ["Neon|Ne", "Chlorine|Cl", "Argon|Ar", "Sulfur|Sulphur|S", "Fluorine|F"],
+              60:  ["Phosphorus|P", "Iodine|I", "Bromine|Br"],
+              85:  ["Selenium|Se", "Astatine|At"],
+              100: ["Tennessine|Ts", "Diatomic Nitrogen", "White Phosphorus", "Allotrope of Carbon|Fullerenes|Graphene"]
             }
           },
           {
-            prompt: "Name a famous physics or chemistry scientist",
+            prompt: "Name a part of an atom or a term from atomic structure.",
             tiers: {
-              plankton: ["Albert Einstein|Einstein", "Isaac Newton|Newton", "Marie Curie|Curie", "Galileo Galilei|Galileo"],
-              clever:   ["Nikola Tesla|Tesla", "Stephen Hawking|Hawking", "J Robert Oppenheimer|Oppenheimer", "Bill Nye|Nye"],
-              schooler: ["Dmitri Mendeleev|Mendeleev", "Niels Bohr|Bohr", "Benjamin Franklin|Franklin", "Thomas Edison|Edison", "Ernest Rutherford|Rutherford", "John Dalton|Dalton"],
-              rare:     ["Michael Faraday|Faraday", "James Clerk Maxwell|Maxwell", "Robert Boyle|Boyle", "Antoine Lavoisier|Lavoisier", "Rosalind Franklin", "JJ Thomson|Thomson"],
-              deep:     ["Max Planck|Planck", "Erwin Schrodinger|Schrodinger", "Werner Heisenberg|Heisenberg", "Richard Feynman|Feynman", "Amedeo Avogadro|Avogadro", "Blaise Pascal|Pascal"],
-              krillion: ["Lise Meitner|Meitner", "Chien-Shiung Wu|Wu", "Emmy Noether|Noether", "Hendrik Lorentz|Lorentz", "Satyendra Nath Bose|Bose", "Enrico Fermi|Fermi"]
+              10:  ["Proton|Protons", "Neutron|Neutrons", "Electron|Electrons", "Nucleus"],
+              15:  ["Quark|Quarks", "Higgs Boson|Boson", "Electron Cloud"],
+              30:  ["Valence Electron|Valence Electrons", "Energy Level|Energy Levels|Shell|Electron Shell", "Atomic Number", "Atomic Mass"],
+              60:  ["Isotope|Isotopes", "Ion|Ions", "Orbital|Orbitals", "Mass Number", "Cation", "Anion"],
+              85:  ["Gluon|Gluons", "Lepton|Leptons", "Bohr Model", "Octet Rule", "Strong Nuclear Force", "Nucleon"],
+              100: ["Fermion|Fermions", "Hadron|Hadrons", "Pauli Exclusion Principle", "Quantum Number", "Subshell", "Weak Nuclear Force", "Positron"]
             }
           },
           {
-            prompt: "Name a type of wave or part of the electromagnetic spectrum",
+            prompt: "Name a physical or chemical property of matter.",
             tiers: {
-              plankton: ["Sound wave|Sound", "Light wave|Visible light|Light", "Radio wave|Radio", "Microwave|Microwaves", "X-ray|Xray|X-rays"],
-              clever:   ["Gamma ray|Gamma|Gamma rays", "Tsunami", "Gravitational wave|Gravity wave"],
-              schooler: ["Ultraviolet|UV|UV rays", "Infrared|IR", "Transverse|Transverse wave", "Longitudinal|Longitudinal wave", "Seismic|Seismic wave", "Water wave|Ocean wave"],
-              rare:     ["Mechanical wave|Mechanical", "Electromagnetic wave|EM wave", "P-wave|Primary wave", "S-wave|Secondary wave", "Standing wave", "Surface wave"],
-              deep:     ["Compression wave|Compressional", "Torsional wave", "Shock wave", "Rayleigh wave", "Love wave", "Matter wave"],
-              krillion: ["De Broglie wave", "Alfven wave", "Evanescent wave", "Capillary wave", "Kelvin wave", "Rossby wave"]
+              10:  ["Color|Colour", "Mass", "Volume", "Density", "Shape", "Size", "Temperature"],
+              15:  ["Flammability|Flammable", "Reactivity|Reactive", "Malleability|Malleable", "Ductility|Ductile"],
+              30:  ["Melting Point", "Boiling Point", "Solubility|Soluble", "Conductivity|Conductive", "Hardness", "Texture", "Odor|Smell", "Magnetism|Magnetic"],
+              60:  ["Luster|Lustre", "Viscosity", "pH|Acidity|Basicity", "Combustibility", "Toxicity|Toxic", "Freezing Point", "State of Matter"],
+              85:  ["Oxidation|Corrosion|Rusting", "Specific Heat|Heat Capacity", "Thermal Expansion", "Refractive Index", "Brittleness", "Elasticity"],
+              100: ["Enthalpy", "Pyrophoricity", "Tensile Strength", "Permeability", "Dielectric Constant", "Tarnishing", "Compressibility", "Opacity"]
             }
           },
           {
-            prompt: "Name a piece of science lab equipment",
+            prompt: "Name a common chemical compound or molecule.",
             tiers: {
-              plankton: ["Beaker", "Test tube", "Microscope", "Goggles|Safety goggles", "Thermometer", "Ruler"],
-              clever:   ["Bunsen burner", "Erlenmeyer flask", "Graduated cylinder", "Pipette|Pipet"],
-              schooler: ["Flask", "Funnel", "Scale|Balance|Triple beam balance", "Dropper|Eye dropper", "Tongs", "Petri dish", "Magnet", "Stopwatch"],
-              rare:     ["Hot plate", "Mortar and pestle", "Ring stand", "Test tube rack", "Stirring rod|Glass rod", "Spatula", "Forceps|Tweezers", "Spring scale"],
-              deep:     ["Burette|Buret", "Crucible", "Volumetric flask", "Wire gauze", "Clay triangle", "Evaporating dish", "Watch glass"],
-              krillion: ["Desiccator", "Buchner funnel", "Separatory funnel", "Calorimeter", "Spectrophotometer", "Soxhlet extractor"]
+              10:  ["Water|H2O", "Carbon Dioxide|CO2", "Salt|Table Salt|Sodium Chloride|NaCl", "Sugar|Glucose|Sucrose"],
+              15:  ["Hydrogen Peroxide|H2O2", "Methane|CH4", "Ammonia|NH3", "Baking Soda|Sodium Bicarbonate|NaHCO3"],
+              30:  ["Oxygen Gas|O2", "Carbon Monoxide|CO", "Vinegar|Acetic Acid", "Rust|Iron Oxide", "Ozone|O3", "Hydrochloric Acid|HCl"],
+              60:  ["Sulfuric Acid|H2SO4", "Calcium Carbonate|Chalk|CaCO3", "Ethanol|Alcohol", "Propane|C3H8", "Bleach|Sodium Hypochlorite", "Nitric Acid"],
+              85:  ["Potassium Permanganate", "Sodium Hydroxide|Lye|NaOH", "Magnesium Sulfate|Epsom Salt", "Silicon Dioxide|Quartz|SiO2", "Citric Acid", "Butane"],
+              100: ["Copper Sulfate|CuSO4", "Potassium Nitrate|KNO3", "Ammonium Nitrate", "Sodium Thiosulfate", "Calcium Chloride|CaCl2", "Barium Sulfate", "Phosphoric Acid"]
             }
           }
         ]
       },
       {
-        id: "pack-matter-chem",
-        title: "Matter & Chemistry Trench",
+        id: "pack-forces-motion",
+        title: "Forces, Motion & Simple Machines",
+        builtin: true,
         prompts: [
           {
-            prompt: "Name a metal on the Periodic Table",
+            prompt: "Name a type of force in physics.",
             tiers: {
-              plankton: ["Iron|Fe", "Gold|Au", "Silver|Ag", "Copper|Cu", "Aluminum|Aluminium|Al"],
-              clever:   ["Mercury|Hg", "Sodium|Na", "Lithium|Li", "Uranium|U"],
-              schooler: ["Zinc|Zn", "Nickel|Ni", "Lead|Pb", "Tin|Sn", "Platinum|Pt", "Titanium|Ti", "Calcium|Ca", "Potassium|K", "Magnesium|Mg"],
-              rare:     ["Cobalt|Co", "Chromium|Cr", "Manganese|Mn", "Tungsten|W", "Barium|Ba", "Gallium|Ga"],
-              deep:     ["Cadmium|Cd", "Palladium|Pd", "Beryllium|Be", "Cesium|Caesium|Cs", "Indium|In", "Bismuth|Bi"],
-              krillion: ["Iridium|Ir", "Rhodium|Rh", "Tantalum|Ta", "Niobium|Nb", "Scandium|Sc", "Thallium|Tl"]
+              10:  ["Gravity|Gravitational Force", "Friction", "Push", "Pull", "Magnetic Force|Magnetism"],
+              15:  ["Centripetal Force", "Centrifugal Force", "Normal Force", "Air Resistance|Drag"],
+              30:  ["Tension|Tension Force", "Applied Force", "Spring Force|Elastic Force", "Electric Force|Electrostatic Force", "Buoyant Force|Buoyancy"],
+              60:  ["Static Friction", "Kinetic Friction|Sliding Friction", "Rolling Friction", "Fluid Friction", "Lift", "Thrust", "Balanced Force", "Unbalanced Force"],
+              85:  ["Strong Nuclear Force", "Weak Nuclear Force", "Shear Force", "Compression Force", "Torsion Force", "Net Force"],
+              100: ["Coriolis Force", "Van der Waals Force", "Lorentz Force", "Casimir Force", "Tidal Force", "Restoring Force"]
             }
           },
           {
-            prompt: "Name a nonmetal or noble gas on the Periodic Table",
+            prompt: "Name one of the 6 simple machines (or a specific everyday example of one).",
             tiers: {
-              plankton: ["Oxygen|O", "Carbon|C", "Hydrogen|H", "Nitrogen|N", "Helium|He"],
-              clever:   ["Neon|Ne", "Krypton|Kr", "Xenon|Xe", "Oganesson|Og"],
-              schooler: ["Chlorine|Cl", "Sulfur|Sulphur|S", "Phosphorus|P", "Fluorine|F", "Argon|Ar", "Iodine|I"],
-              rare:     ["Bromine|Br", "Radon|Rn", "Selenium|Se"],
-              deep:     ["Astatine|At", "Tennessine|Ts", "Graphite", "Ozone"],
-              krillion: ["Diatomic nitrogen", "White phosphorus", "Red phosphorus", "Buckminsterfullerene|Buckyball", "Allotrope"]
+              10:  ["Lever", "Pulley", "Wheel and Axle|Wheel", "Inclined Plane|Ramp", "Wedge", "Screw"],
+              15:  ["Seesaw|Teeter Totter", "Scissors", "Knife|Axe", "Stairs|Slide"],
+              30:  ["Crowbar", "Wheelbarrow", "Doorknob", "Bottle Opener", "Hammer", "Zipper", "Flagpole"],
+              60:  ["Tweezers", "Nutcracker", "Chisel", "Doorstop", "Corkscrew", "Jar Lid", "Block and Tackle", "Fixed Pulley", "Movable Pulley"],
+              85:  ["First Class Lever|1st Class Lever", "Second Class Lever|2nd Class Lever", "Third Class Lever|3rd Class Lever", "Archimedes Screw", "Windlass", "Capstan"],
+              100: ["Compound Pulley", "Differential Pulley", "Turnbuckle", "Leadscrew", "Pry Bar", "Stapler", "Tongs", "Broom"]
             }
           },
           {
-            prompt: "Name a common chemical compound or molecule",
+            prompt: "Name a metric (SI) or physics unit of measurement.",
             tiers: {
-              plankton: ["Water|H2O", "Carbon dioxide|CO2", "Salt|Sodium chloride|NaCl", "Sugar|Glucose"],
-              clever:   ["Dihydrogen monoxide", "Caffeine", "Hydrogen peroxide|H2O2", "Methane|CH4"],
-              schooler: ["Baking soda|Sodium bicarbonate", "Vinegar|Acetic acid", "Ammonia|NH3", "Rust|Iron oxide", "Bleach", "Carbon monoxide|CO", "Ozone|O3"],
-              rare:     ["Hydrochloric acid|HCl", "Sulfuric acid|H2SO4", "Ethanol|Alcohol", "Propane", "Sucrose", "Calcium carbonate|Chalk", "Aspirin"],
-              deep:     ["Nitrous oxide|Laughing gas", "Potassium permanganate", "Sodium hydroxide|Lye", "Acetone", "Benzene", "Butane"],
-              krillion: ["Formaldehyde", "Urea", "Borax|Sodium borate", "Silicon dioxide|Quartz", "Glycerol|Glycerin", "Chloroform"]
+              10:  ["Meter|Metre|m", "Gram|g", "Kilogram|kg", "Second|s", "Liter|Litre|L", "Newton|N"],
+              15:  ["Joule|J", "Watt|W", "Volt|V", "Hertz|Hz", "Light Year|Light-Year"],
+              30:  ["Centimeter|cm", "Millimeter|mm", "Kilometer|km", "Milliliter|mL", "Celsius|C", "Kelvin|K", "Ampere|Amp|A", "Ohm"],
+              60:  ["Pascal|Pa", "Meters per Second|m/s", "Meters per Second Squared|m/s2", "Coulomb|C", "Mole|mol", "Kilowatt|kW", "Decibel|dB"],
+              85:  ["Tesla|T", "Candela|cd", "Lumen|lm", "Lux|lx", "Farad|F", "Radian|rad", "Microgram", "Nanometer|nm"],
+              100: ["Weber|Wb", "Henry|H", "Sievert|Sv", "Becquerel|Bq", "Gray|Gy", "Steradian|sr", "Siemens|S", "Katal|kat"]
             }
           },
           {
-            prompt: "Name a phase change or physical property of matter",
+            prompt: "Name a term related to motion or Newton's Laws.",
             tiers: {
-              plankton: ["Melting", "Freezing", "Boiling", "Evaporation|Evaporating", "Color|Colour", "Mass", "Volume"],
-              clever:   ["Sublimation", "Deposition", "Density", "Plasma"],
-              schooler: ["Condensation|Condensing", "Solubility", "Conductivity", "Hardness", "Texture", "Odor|Smell", "Melting point", "Boiling point", "Magnetism"],
-              rare:     ["Malleability", "Ductility", "Viscosity", "Luster|Lustre", "Brittleness", "Elasticity", "Buoyancy"],
-              deep:     ["Vaporization", "Refractive index", "Thermal expansion", "Specific heat", "Porosity", "Tensile strength"],
-              krillion: ["Compressibility", "Permittivity", "Piezo-electricity", "Hygroscopy", "Triboluminescence", "Thixotropy"]
+              10:  ["Speed", "Velocity", "Acceleration", "Inertia", "Force", "Mass"],
+              15:  ["Momentum", "Action and Reaction|Action-Reaction", "F=ma|Force Equals Mass Times Acceleration"],
+              30:  ["Distance", "Displacement", "Reference Point", "Frame of Reference", "Deceleration", "Constant Speed", "Average Speed"],
+              60:  ["Terminal Velocity", "Free Fall", "Projectile Motion", "Vector", "Scalar", "Impulse", "Equilibrium"],
+              85:  ["Conservation of Momentum", "Trajectory", "Instantaneous Speed", "Uniform Motion", "Net Force", "Center of Mass"],
+              100: ["Angular Momentum", "Torque", "Jerk", "Kinematics", "Dynamics", "Moment of Inertia", "Elastic Collision", "Inelastic Collision"]
             }
           },
           {
-            prompt: "Name a household acid or base",
+            prompt: "Name a famous physicist, astronomer, or physical scientist.",
             tiers: {
-              plankton: ["Lemon juice|Lemon", "Vinegar", "Baking soda", "Soap", "Bleach"],
-              clever:   ["Battery acid", "Stomach acid", "Drain cleaner|Drano", "Soda|Cola|Coke"],
-              schooler: ["Orange juice|Orange", "Ammonia", "Toothpaste", "Milk", "Coffee", "Windex|Window cleaner", "Antacid|Tums", "Detergent"],
-              rare:     ["Tomato juice|Tomato", "Yogurt", "Lime juice|Lime", "Shampoo", "Borax", "Tea", "Apple juice"],
-              deep:     ["Cream of tartar", "Milk of magnesia", "Lye", "Washing soda", "Pickle juice", "Buttermilk"],
-              krillion: ["Muriatic acid", "Caustic potash", "Citric acid powder", "Seltzer|Carbonated water", "Egg white", "Calcite"]
+              10:  ["Isaac Newton|Newton", "Albert Einstein|Einstein", "Galileo Galilei|Galileo", "Marie Curie|Curie"],
+              15:  ["Nikola Tesla|Tesla", "Stephen Hawking|Hawking", "Dmitri Mendeleev|Mendeleev", "Thomas Edison|Edison"],
+              30:  ["Archimedes", "Benjamin Franklin|Franklin", "Niels Bohr|Bohr", "Ernest Rutherford|Rutherford", "John Dalton|Dalton"],
+              60:  ["Michael Faraday|Faraday", "James Clerk Maxwell|Maxwell", "JJ Thomson|Thomson", "Robert Boyle|Boyle", "Blaise Pascal|Pascal", "Johannes Kepler|Kepler", "Richard Feynman|Feynman"],
+              85:  ["Rosalind Franklin", "Lise Meitner|Meitner", "Antoine Lavoisier|Lavoisier", "Robert Hooke|Hooke", "James Prescott Joule|Joule", "Heinrich Hertz|Hertz", "Georg Ohm|Ohm"],
+              100: ["Emmy Noether|Noether", "Chien-Shiung Wu|Wu", "Max Planck|Planck", "Werner Heisenberg|Heisenberg", "Erwin Schrodinger|Schrodinger", "Amedeo Avogadro|Avogadro", "Daniel Bernoulli|Bernoulli", "Alessandro Volta|Volta"]
             }
           },
           {
-            prompt: "Name an example of a mixture or solution",
+            prompt: "Name a piece of lab equipment used in physical science.",
             tiers: {
-              plankton: ["Salt water|Saltwater", "Salad", "Trail mix", "Kool-Aid|Lemonade", "Air"],
-              clever:   ["Blood", "Milk", "Jello|Gelatin", "Brass|Steel|Alloy"],
-              schooler: ["Sugar water", "Soda|Pop", "Coffee", "Tea", "Soup", "Cereal", "Sand and water", "Muddy water", "Pizza", "Smoothie"],
-              rare:     ["Fog", "Smoke", "Vinegar", "Paint", "Mayonnaise", "Whipped cream", "Soil|Dirt", "Granite"],
-              deep:     ["Bronze", "Solder", "Sterling silver", "Emulsion", "Colloid", "Suspension", "Aerosol"],
-              krillion: ["Amalgam", "Pewter", "Duralumin", "Nichrome", "Tincture", "Brine"]
+              10:  ["Beaker", "Test Tube", "Microscope", "Ruler|Meter Stick|Meterstick", "Scale|Balance", "Thermometer", "Goggles|Safety Goggles"],
+              15:  ["Bunsen Burner", "Erlenmeyer Flask|Flask", "Graduated Cylinder", "Pipette|Dropper"],
+              30:  ["Triple Beam Balance", "Spring Scale", "Stopwatch|Timer", "Funnel", "Tongs", "Petri Dish", "Magnet", "Hot Plate"],
+              60:  ["Electronic Balance|Digital Scale", "Stirring Rod|Glass Rod", "Ring Stand", "Wire Gauze", "Crucible", "Mortar and Pestle", "Test Tube Rack", "Forceps|Tweezers"],
+              85:  ["Burette|Buret", "Volumetric Flask", "Multimeter|Ammeter|Voltmeter", "Calorimeter", "Oscilloscope", "Vernier Caliper|Caliper", "Spectrometer"],
+              100: ["Buchner Funnel", "Desiccator", "Eudiometer", "Separatory Funnel", "Pycnometer", "Electroscope", "Barometer", "Anemometer"]
             }
           },
           {
-            prompt: "Name an atomic or chemical reaction term",
+            prompt: "Name a property or quantity you can graph on a motion graph.",
             tiers: {
-              plankton: ["Atom", "Proton", "Neutron", "Electron", "Molecule", "Element"],
-              clever:   ["Quark", "Isotope", "Catalyst", "Exothermic", "Endothermic"],
-              schooler: ["Nucleus", "Ion", "Reactant", "Product", "Compound", "Bond|Chemical bond", "Valence electron|Valence", "Atomic number", "Atomic mass"],
-              rare:     ["Covalent bond|Covalent", "Ionic bond|Ionic", "Precipitate", "Combustion", "Synthesis", "Decomposition", "Oxidation", "pH"],
-              deep:     ["Coefficient", "Subscript", "Conservation of mass", "Activation energy", "Electronegativity", "Molarity", "Half-life"],
-              krillion: ["Stoichiometry", "Enthalpy", "Entropy", "Allotrope", "Zwitterion", "Le Chatelier"]
+              10:  ["Distance", "Time", "Speed", "Velocity", "Acceleration"],
+              15:  ["Slope", "Position", "Displacement"],
+              30:  ["X-Axis|Horizontal Axis", "Y-Axis|Vertical Axis", "Origin", "Constant Speed", "At Rest|Stopped"],
+              60:  ["Rate of Change", "Average Velocity", "Positive Acceleration", "Negative Acceleration|Deceleration", "Area Under the Curve"],
+              85:  ["Independent Variable", "Dependent Variable", "Line of Best Fit", "Linear Relationship", "Curved Line|Parabola"],
+              100: ["Instantaneous Velocity", "Tangent Line", "Secant Line", "Extrapolation", "Interpolation", "Phase Space"]
             }
           }
         ]
       },
       {
-        id: "pack-forces-waves",
-        title: "Forces, Motion & Waves Dive",
+        id: "pack-energy-waves",
+        title: "Energy, Waves & Electricity",
+        builtin: true,
         prompts: [
           {
-            prompt: "Name a type of force in physics",
+            prompt: "Name a form or type of energy.",
             tiers: {
-              plankton: ["Gravity|Gravitational force", "Friction", "Magnetic|Magnetism|Magnetic force", "Push", "Pull"],
-              clever:   ["Centrifugal|Centrifugal force", "Strong nuclear|Strong force", "Weak nuclear|Weak force", "Coriolis|Coriolis force"],
-              schooler: ["Normal force|Normal", "Tension|Tension force", "Air resistance|Drag", "Applied force|Applied", "Spring force|Elastic force", "Buoyant force|Buoyancy"],
-              rare:     ["Centripetal|Centripetal force", "Electrostatic|Electric force", "Lift", "Thrust", "Static friction", "Kinetic friction"],
-              deep:     ["Rolling friction", "Fluid friction", "Electromagnetic force", "Torsion", "Shear force"],
-              krillion: ["Van der Waals|Van der Waals force", "Lorentz force", "Casimir force", "Tidal force", "Fictitious force"]
+              10:  ["Kinetic Energy|Kinetic", "Potential Energy|Potential", "Thermal Energy|Heat Energy|Heat", "Light Energy|Light", "Sound Energy|Sound", "Electrical Energy|Electricity"],
+              15:  ["Nuclear Energy|Nuclear", "Chemical Energy|Chemical", "Solar Energy|Solar", "Mechanical Energy|Mechanical"],
+              30:  ["Gravitational Potential Energy|Gravitational", "Elastic Potential Energy|Elastic", "Radiant Energy|Radiant", "Electromagnetic Energy|Electromagnetic", "Wind Energy"],
+              60:  ["Magnetic Energy", "Hydroelectric Energy", "Geothermal Energy", "Biomass Energy", "Tidal Energy"],
+              85:  ["Acoustic Energy", "Ionization Energy", "Activation Energy", "Internal Energy", "Wave Energy"],
+              100: ["Dark Energy", "Zero-Point Energy|Zero Point Energy", "Binding Energy", "Rest Mass Energy", "Surface Energy", "Electrochemical Energy"]
             }
           },
           {
-            prompt: "Name an electrical conductor or insulator",
+            prompt: "Name a type of wave on the Electromagnetic Spectrum (or a color of visible light).",
             tiers: {
-              plankton: ["Copper", "Rubber", "Plastic", "Wood", "Gold", "Iron", "Water"],
-              clever:   ["Glass", "Silver", "Human body|Humans", "Graphite|Pencil lead"],
-              schooler: ["Aluminum|Aluminium", "Steel", "Air", "Paper", "Cloth|Fabric", "Ceramic", "Salt water|Saltwater", "Brass", "Wire"],
-              rare:     ["Silicon", "Porcelain", "Styrofoam|Foam", "Oil", "Leather", "Nickel", "Zinc", "Platinum"],
-              deep:     ["Teflon", "Mica", "Quartz", "Tungsten", "Tin", "Lead", "Distilled water"],
-              krillion: ["Bakelite", "Nichrome", "Superconductor", "Germanium", "Gallium arsenide", "Neoprene"]
+              10:  ["Radio Wave|Radio Waves|Radio", "Microwave|Microwaves", "Infrared|IR", "Visible Light|Light", "Ultraviolet|UV", "X-Ray|X-Rays|Xray", "Gamma Ray|Gamma Rays|Gamma"],
+              15:  ["Red", "Blue", "Green", "Violet|Purple", "Yellow", "Orange"],
+              30:  ["Indigo", "Shortwave Radio", "FM Radio", "AM Radio", "Sunlight"],
+              60:  ["Near Infrared", "Far Infrared", "UVA", "UVB", "UVC", "Cyan", "Magenta"],
+              85:  ["Terahertz Wave|Terahertz", "Millimeter Wave", "Cosmic Ray", "Soft X-Ray", "Hard X-Ray"],
+              100: ["Extreme Ultraviolet|EUV", "Extremely Low Frequency|ELF", "Ultra High Frequency|UHF", "Very High Frequency|VHF", "Synchrotron Radiation", "Cherenkov Radiation"]
             }
           },
           {
-            prompt: "Name a renewable or nonrenewable energy source",
+            prompt: "Name a part or property of a wave.",
             tiers: {
-              plankton: ["Solar|Sun", "Wind", "Coal", "Oil|Petroleum", "Natural gas", "Water|Hydro"],
-              clever:   ["Nuclear|Uranium", "Geothermal", "Biomass", "Hydrogen"],
-              schooler: ["Hydroelectric|Hydropower", "Gasoline|Gas", "Fossil fuels", "Wood", "Diesel", "Tidal"],
-              rare:     ["Ethanol", "Biodiesel", "Propane", "Wave energy|Ocean waves", "Peat"],
-              deep:     ["Biogas|Methane gas", "Oil shale", "Tar sands", "Thorium", "Fuel cell"],
-              krillion: ["Ocean thermal|OTEC", "Syngas", "Algae biofuel", "Pumped storage", "Fusion|Nuclear fusion"]
+              10:  ["Crest", "Trough", "Wavelength", "Amplitude", "Frequency"],
+              15:  ["Transverse Wave|Transverse", "Longitudinal Wave|Longitudinal", "Compression", "Rarefaction"],
+              30:  ["Medium", "Rest Position|Equilibrium|Baseline", "Wave Speed", "Pitch", "Volume|Loudness", "Vibration"],
+              60:  ["Period", "Node", "Antinode", "Reflection", "Refraction", "Diffraction", "Absorption", "Transmission"],
+              85:  ["Interference", "Constructive Interference", "Destructive Interference", "Resonance", "Doppler Effect", "Standing Wave", "Polarization"],
+              100: ["Phase Velocity", "Wavefront", "Harmonic|Overtone", "Superposition", "Dispersion", "Attenuation", "Beat Frequency"]
             }
           },
           {
-            prompt: "Name a motion or kinematics term",
+            prompt: "Name an electrical conductor or an electrical insulator.",
             tiers: {
-              plankton: ["Speed", "Velocity", "Acceleration", "Distance", "Time", "Motion"],
-              clever:   ["Inertia", "Momentum", "Jerk", "Terminal velocity"],
-              schooler: ["Displacement", "Direction", "Reference point", "Average speed", "Deceleration", "Constant speed", "Friction", "Mass"],
-              rare:     ["Free fall", "Projectile|Projectile motion", "Vector", "Scalar", "Trajectory", "Net force", "Balanced forces"],
-              deep:     ["Impulse", "Angular velocity", "Centripetal acceleration", "Instantaneous speed", "Frame of reference"],
-              krillion: ["Kinematics", "Brachistochrone", "Snap|Jounce", "Harmonic motion", "Torque", "Precession"]
+              10:  ["Copper", "Rubber", "Plastic", "Gold", "Silver", "Wood", "Glass", "Metal", "Water"],
+              15:  ["Salt Water|Saltwater", "Graphite|Carbon", "Aluminum|Aluminium", "Iron", "Steel"],
+              30:  ["Paper", "Air", "Cloth|Fabric", "Ceramic|Porcelain", "Brass", "Bronze", "Zinc", "Nickel", "Styrofoam|Foam"],
+              60:  ["Silicon", "Platinum", "Tungsten", "Oil", "Wax", "Leather", "Cork", "Pure Water|Distilled Water", "Tin", "Lead"],
+              85:  ["Mercury", "Mica", "Quartz", "Teflon", "Silicone", "Concrete", "Diamond", "Germanium", "Nichrome"],
+              100: ["Superconductor", "Bakelite", "Polyvinyl Chloride|PVC", "Porcelain", "Neoprene", "Electrolyte", "Saline", "Fiberglass"]
             }
           },
           {
-            prompt: "Name an optical or sound device",
+            prompt: "Name a component found in an electrical circuit.",
             tiers: {
-              plankton: ["Mirror", "Glasses|Eyeglasses", "Speaker", "Microphone", "Camera", "Headphones"],
-              clever:   ["Laser", "Prism", "Sonar", "Radar", "Telescope"],
-              schooler: ["Microscope", "Magnifying glass", "Binoculars", "Megaphone", "Hearing aid", "Contact lens", "Flashlight", "Guitar|Instrument"],
-              rare:     ["Periscope", "Kaleidoscope", "Stethoscope", "Projector", "Tuning fork", "Fiber optics|Fiber optic", "Ultrasound"],
-              deep:     ["Spectrometer", "Oscilloscope", "Amplifier", "Hydrophone", "Diffraction grating", "Polarizer"],
-              krillion: ["Interferometer", "Endoscope", "Cymatics plate", "Fresnel lens", "Sextant", "Theodolite"]
+              10:  ["Battery|Cell", "Wire|Wires", "Light Bulb|Bulb|Lamp", "Switch"],
+              15:  ["Resistor", "LED|Light Emitting Diode", "Fuse", "Motor"],
+              30:  ["Power Source|Power Supply", "Buzzer", "Load", "Series Circuit", "Parallel Circuit", "Breaker|Circuit Breaker"],
+              60:  ["Capacitor", "Diode", "Transistor", "Voltmeter", "Ammeter", "Transformer", "Speaker", "Outlet"],
+              85:  ["Inductor", "Potentiometer", "Relay", "Solenoid", "Microchip|Integrated Circuit|IC", "Breadboard", "Ground"],
+              100: ["Thermistor", "Photoresistor|LDR", "Oscillator", "Rectifier", "Rheostat", "Galvanometer", "Zener Diode", "Varistor"]
             }
           },
           {
-            prompt: "Name a planet, moon, or space object",
+            prompt: "Name a term related to heat, thermal energy, or temperature.",
             tiers: {
-              plankton: ["Earth", "Mars", "Moon", "Sun", "Jupiter", "Saturn"],
-              clever:   ["Pluto", "Black hole", "Halley's Comet|Comet", "Titan"],
-              schooler: ["Mercury", "Venus", "Uranus", "Neptune", "Asteroid", "Meteor", "Star", "Milky Way|Galaxy", "Meteorite"],
-              rare:     ["Europa", "Io", "Ganymede", "Phobos", "Deimos", "Ceres", "Nebula", "White dwarf", "Supernova"],
-              deep:     ["Enceladus", "Triton", "Callisto", "Eris", "Makemake", "Haumea", "Neutron star", "Pulsar", "Quasar"],
-              krillion: ["Charon", "Oumuamua", "Kuiper Belt", "Oort Cloud", "Magnetar", "Vesta", "Sedna"]
+              10:  ["Conduction", "Convection", "Radiation", "Heat", "Temperature", "Thermometer"],
+              15:  ["Absolute Zero", "Thermal Equilibrium", "Insulator", "Conductor"],
+              30:  ["Celsius", "Fahrenheit", "Kelvin", "Thermal Energy", "Specific Heat", "Boiling", "Freezing", "Melting"],
+              60:  ["Thermal Expansion", "Thermal Contraction", "Convection Current", "Calorie", "Joule", "Endothermic", "Exothermic"],
+              85:  ["Heat Capacity", "Latent Heat", "Thermodynamics", "Entropy", "Calorimeter", "Bimetallic Strip", "Greenhouse Effect"],
+              100: ["Enthalpy", "Thermal Conductivity", "Blackbody Radiation", "Adiabatic", "Isothermal", "Heat of Fusion", "Heat of Vaporization", "Triple Point"]
             }
           },
           {
-            prompt: "Name an everyday example of friction or gravity",
+            prompt: "Name a renewable or nonrenewable energy resource.",
             tiers: {
-              plankton: ["Falling|Dropping a ball", "Brakes|Car brakes", "Rubbing hands", "Walking", "Sliding|Slide"],
-              clever:   ["Tides|Ocean tides", "Orbit|Planets orbiting", "Skydiving", "Roller coaster"],
-              schooler: ["Ice skating", "Tire|Tires on road", "Sandpaper", "Writing with a pencil", "Sledding", "Lighting a match", "Jumping", "Rain falling"],
-              rare:     ["Parachute", "Tug of war", "Skateboarding", "Bowling", "Climbing", "Skiing", "Velcro", "Eraser"],
-              deep:     ["Hydroplaning", "Air hockey", "Ball bearings", "Pendulum", "Avalanche", "Waterfall"],
-              krillion: ["Meteors burning up", "Tectonic plates", "Violin bow", "Capstan winch", "Escape velocity"]
+              10:  ["Solar|Sun|Sunlight", "Wind", "Coal", "Oil|Petroleum", "Natural Gas", "Water|Hydropower|Hydroelectric"],
+              15:  ["Nuclear|Uranium", "Geothermal", "Biomass", "Fossil Fuels|Fossil Fuel"],
+              30:  ["Wood", "Gasoline", "Diesel", "Propane", "Ethanol", "Tidal|Tidal Power", "Wave Power"],
+              60:  ["Biofuel|Biodiesel", "Hydrogen Fuel|Hydrogen", "Peat", "Kerosene", "Methane", "Photovoltaic"],
+              85:  ["Tar Sands|Oil Sands", "Shale Gas|Oil Shale", "Biogas", "Plutonium", "Thorium", "Pumped Hydro"],
+              100: ["Ocean Thermal Energy Conversion|OTEC", "Algae Biofuel", "Syngas", "Anthracite", "Lignite", "Bituminous Coal", "Fusion Power|Deuterium"]
             }
           }
         ]
@@ -1363,35 +1394,37 @@
     ];
 
     /*************************************************************************
-     * 4. WEB AUDIO API RETRO SOUND SYNTHESIZER
+     * 4. WEB AUDIO API 8-BIT SOUND ENGINE (ZERO EXTERNAL AUDIO URLS)
      *************************************************************************/
     const SoundFX = (() => {
       let ctx = null;
       let muted = false;
 
       function ensureCtx() {
-        if (muted) return null;
         if (!ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) ctx = new AudioCtx();
         }
         if (ctx && ctx.state === "suspended") ctx.resume();
-        return ctx;
       }
 
-      function tone(freq, dur, type = "square", vol = 0.08, delay = 0) {
-        const c = ensureCtx();
-        if (!c) return;
-        const osc = c.createOscillator();
-        const gain = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
-        gain.gain.setValueAtTime(vol, c.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
-        osc.connect(gain);
-        gain.connect(c.destination);
-        osc.start(c.currentTime + delay);
-        osc.stop(c.currentTime + delay + dur);
+      function tone(freq, duration, type = "square", gainVal = 0.08, delay = 0) {
+        if (muted) return;
+        try {
+          ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) { /* Ignore autoplay restrictions */ }
       }
 
       return {
@@ -1399,105 +1432,102 @@
           muted = !muted;
           return muted;
         },
-        isMuted() { return muted; },
         sonar() {
-          tone(880, 0.25, "sine", 0.09, 0);
-          tone(1320, 0.35, "sine", 0.05, 0.08);
-        },
-        bubble() {
-          tone(340, 0.06, "sine", 0.06, 0);
-          tone(520, 0.08, "sine", 0.05, 0.05);
+          tone(780, 0.25, "sine", 0.1, 0);
+          tone(1040, 0.35, "sine", 0.06, 0.12);
         },
         tick() {
-          tone(600, 0.04, "square", 0.04, 0);
+          tone(520, 0.06, "square", 0.05, 0);
         },
         buzz() {
-          tone(150, 0.14, "sawtooth", 0.08, 0);
-          tone(110, 0.16, "sawtooth", 0.08, 0.08);
+          tone(160, 0.18, "sawtooth", 0.09, 0);
+          tone(125, 0.22, "sawtooth", 0.08, 0.1);
         },
-        tierReveal(tierKey) {
-          if (tierKey === "miss") {
-            tone(180, 0.2, "sawtooth", 0.08, 0);
-            tone(130, 0.28, "sawtooth", 0.08, 0.15);
-          } else if (tierKey === "plankton") {
-            tone(330, 0.12, "square", 0.07, 0);
-            tone(392, 0.16, "square", 0.07, 0.1);
-          } else if (tierKey === "clever") {
-            tone(440, 0.1, "triangle", 0.09, 0);
-            tone(370, 0.18, "triangle", 0.09, 0.1);
-          } else if (tierKey === "schooler") {
-            tone(440, 0.1, "square", 0.07, 0);
-            tone(554, 0.1, "square", 0.07, 0.09);
-            tone(659, 0.18, "square", 0.07, 0.18);
-          } else if (tierKey === "rare") {
-            [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, "square", 0.07, i * 0.08));
-          } else if (tierKey === "deep") {
-            [587, 740, 880, 1175, 1318].forEach((f, i) => tone(f, 0.13, "triangle", 0.09, i * 0.07));
-          } else if (tierKey === "krillion") {
-            [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.16, "square", 0.08, i * 0.07));
+        score(points) {
+          if (points === 0) {
+            this.buzz();
+            return;
+          }
+          if (points <= 15) {
+            tone(330, 0.12, "triangle", 0.1, 0);
+            tone(392, 0.16, "triangle", 0.1, 0.1);
+          } else if (points === 30) {
+            tone(440, 0.11, "square", 0.08, 0);
+            tone(554, 0.11, "square", 0.08, 0.09);
+            tone(659, 0.18, "square", 0.08, 0.18);
+          } else if (points === 60 || points === 85) {
+            [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, "square", 0.08, i * 0.07));
+          } else {
+            // One in a Krillion fanfare!
+            [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.16, "square", 0.09, i * 0.07));
           }
         }
       };
     })();
 
     /*************************************************************************
-     * 5. TEXT NORMALIZATION & LEVENSHTEIN FUZZY MATCHING
+     * 5. FAST TEXT NORMALIZATION & FUZZY MATCHING ENGINE
      *************************************************************************/
     function normalizeText(str) {
       return String(str || "")
         .toLowerCase()
-        .trim()
-        .replace(/^(a|an|the)\s+/i, "")
         .replace(/[^a-z0-9\s]/g, "")
         .replace(/\s+/g, " ")
         .trim();
     }
 
     function levenshtein(a, b) {
-      const m = a.length, n = b.length;
-      if (m === 0) return n;
-      if (n === 0) return m;
-      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-      for (let i = 0; i <= m; i++) dp[i][0] = i;
-      for (let j = 0; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (al === 0) return bl;
+      if (bl === 0) return al;
+      const dp = Array.from({ length: bl + 1 }, (_, i) => i);
+      for (let i = 1; i <= al; i++) {
+        let prev = i - 1;
+        dp[0] = i;
+        for (let j = 1; j <= bl; j++) {
+          const temp = dp[j];
           const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+          prev = temp;
         }
       }
-      return dp[m][n];
+      return dp[bl];
     }
 
-    function checkAnswerAgainstPrompt(rawGuess, promptObj) {
-      const normGuess = normalizeText(rawGuess);
-      if (!normGuess) return null;
+    function evaluateGuess(rawGuess, promptObj) {
+      const clean = normalizeText(rawGuess);
+      if (!clean) return null;
 
-      let bestFuzzy = null;
+      // Also test simple singular/plural variant
+      const variants = [clean];
+      if (clean.endsWith("s") && clean.length > 3) variants.push(clean.slice(0, -1));
+      else if (clean.length > 2) variants.push(clean + "s");
 
-      for (const tierKey of TIER_ORDER) {
-        const entries = promptObj.tiers[tierKey] || [];
-        for (const entryStr of entries) {
-          const parts = entryStr.split("|").map(s => s.trim()).filter(Boolean);
-          if (!parts.length) continue;
+      const tierKeys = [100, 85, 60, 30, 15, 10];
+      let bestMatch = null;
+
+      for (const pts of tierKeys) {
+        const list = promptObj.tiers[pts] || [];
+        for (const entry of list) {
+          const parts = entry.split("|").map(p => p.trim()).filter(Boolean);
           const canonical = parts[0];
+          for (const alias of parts) {
+            const normAlias = normalizeText(alias);
+            if (!normAlias) continue;
 
-          for (const variant of parts) {
-            const normVar = normalizeText(variant);
-            if (!normVar) continue;
-
-            // Exact match wins immediately
-            if (normGuess === normVar) {
-              return { tierKey, canonical, matchedVariant: variant };
+            // Exact match
+            if (variants.includes(normAlias)) {
+              return { canonical, points: pts, tier: TIERS[pts] };
             }
 
-            // Fuzzy match tolerance
-            const maxDist = normVar.length >= 6 ? 2 : (normVar.length >= 4 ? 1 : 0);
-            if (maxDist > 0 && Math.abs(normGuess.length - normVar.length) <= maxDist) {
-              const dist = levenshtein(normGuess, normVar);
+            // Fuzzy match for minor typos on longer words
+            const maxDist = normAlias.length >= 9 ? 2 : (normAlias.length >= 5 ? 1 : 0);
+            if (maxDist > 0 && Math.abs(clean.length - normAlias.length) <= maxDist) {
+              const dist = levenshtein(clean, normAlias);
               if (dist <= maxDist) {
-                if (!bestFuzzy || dist < bestFuzzy.dist) {
-                  bestFuzzy = { tierKey, canonical, matchedVariant: variant, dist };
+                if (!bestMatch || dist < bestMatch.dist) {
+                  bestMatch = { canonical, points: pts, tier: TIERS[pts], dist };
                 }
               }
             }
@@ -1505,68 +1535,43 @@
         }
       }
 
-      return bestFuzzy ? { tierKey: bestFuzzy.tierKey, canonical: bestFuzzy.canonical, matchedVariant: bestFuzzy.matchedVariant } : null;
+      return bestMatch;
     }
 
-    function getKrillionExamples(promptObj, count = 3) {
-      const list = promptObj.tiers.krillion || [];
-      return list.slice(0, count).map(e => e.split("|")[0].trim());
+    function getKrillionExamples(promptObj) {
+      const list = promptObj.tiers[100] || [];
+      return list.slice(0, 4).map(e => e.split("|")[0].trim());
     }
 
     /*************************************************************************
-     * 6. PACK STORAGE (DEFAULT + LOCALSTORAGE + ?pack=URL)
+     * 6. PACK STORAGE, URL ?pack= LOADER & DROPDOWNS
      *************************************************************************/
     const STORAGE_KEY = "krillion_custom_packs_v1";
-    let allPacks = [...DEFAULT_PACKS];
+    let allPacks = [];
 
     function loadCustomPacks() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        if (Array.isArray(saved) && saved.length) {
-          allPacks = [...DEFAULT_PACKS, ...saved];
-        }
-      } catch (e) {
-        console.warn("Could not read custom packs:", e);
-      }
-    }
-
-    function saveCustomPack(packObj) {
       let saved = [];
       try {
         saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch (e) { saved = []; }
-
-      const idx = saved.findIndex(p => p.id === packObj.id);
-      if (idx >= 0) saved[idx] = packObj;
-      else saved.push(packObj);
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      allPacks = [...DEFAULT_PACKS, ...saved];
-      populatePackDropdowns();
+        if (!Array.isArray(saved)) saved = [];
+      } catch (e) {
+        saved = [];
+      }
+      allPacks = [...BUILTIN_PACKS, ...saved];
     }
 
-    async function checkUrlPackParam() {
-      const params = new URLSearchParams(window.location.search);
-      const packUrl = params.get("pack");
-      if (!packUrl) return;
+    function saveCustomPacksToStorage() {
+      const customOnly = allPacks.filter(p => !p.builtin);
       try {
-        const res = await fetch(packUrl);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (data && data.title && Array.isArray(data.prompts) && data.prompts.length > 0) {
-          data.id = data.id || ("url-pack-" + Date.now());
-          allPacks.unshift(data);
-          populatePackDropdowns();
-          showToast(`Loaded external pack: ${data.title}`);
-        }
-      } catch (err) {
-        showToast(`Could not load ?pack=${packUrl}`);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+      } catch (e) {
+        showToast("Could not save to browser storage.");
       }
     }
 
     function populatePackDropdowns() {
       const selects = [
-        document.getElementById("solo-pack"),
+        document.getElementById("preview-pack"),
         document.getElementById("host-pack"),
         document.getElementById("studio-load-select")
       ];
@@ -1584,86 +1589,212 @@
       });
     }
 
+    async function checkUrlPackParam() {
+      const params = new URLSearchParams(window.location.search);
+      const packUrl = params.get("pack");
+      if (!packUrl) return;
+      try {
+        const res = await fetch(packUrl);
+        if (!res.ok) throw new Error("Pack fetch failed");
+        const data = await res.json();
+        if (data && data.title && Array.isArray(data.prompts) && data.prompts.length > 0) {
+          data.id = data.id || "url-pack-" + Date.now();
+          data.builtin = false;
+          allPacks.unshift(data);
+          populatePackDropdowns();
+          document.getElementById("host-pack").value = data.id;
+          document.getElementById("preview-pack").value = data.id;
+          showToast(`Loaded custom pack: ${data.title}`);
+        }
+      } catch (err) {
+        console.warn("Could not load ?pack= URL:", err);
+      }
+    }
+
+    /*************************************************************************
+     * 6B. RESTRICTED TEACHER AUTH & HIDDEN TRIGGERS
+     *************************************************************************/
+    function updateTeacherUI() {
+      document.getElementById("badge-teacher-mode").classList.toggle("hidden", !isTeacherUnlocked);
+      document.getElementById("btn-teacher-deck").classList.toggle("hidden", !isTeacherUnlocked);
+      document.getElementById("btn-teacher-lock").classList.toggle("hidden", !isTeacherUnlocked);
+      document.getElementById("btn-toggle-payload").classList.toggle("hidden", !isTeacherUnlocked);
+    }
+
+    function unlockTeacherMode(sourceLabel = "Login") {
+      isTeacherUnlocked = true;
+      sessionStorage.setItem(TEACHER_SESSION_KEY, "1");
+      updateTeacherUI();
+      closeTeacherModal();
+      switchView("view-teacher");
+      SoundFX.sonar();
+      showToast(`Teacher Command Deck unlocked (${sourceLabel}).`);
+    }
+
+    function lockTeacherMode() {
+      isTeacherUnlocked = false;
+      sessionStorage.removeItem(TEACHER_SESSION_KEY);
+      clearInterval(state.timerId);
+      destroyPeer();
+      updateTeacherUI();
+      switchView("view-home");
+      showToast("Returned to Student View.");
+    }
+
+    function openTeacherModal() {
+      if (isTeacherUnlocked) {
+        switchView("view-teacher");
+        return;
+      }
+      document.getElementById("teacher-login-err").textContent = "";
+      document.getElementById("teacher-email-input").value = "";
+      document.getElementById("teacher-pass-input").value = "";
+      document.getElementById("teacher-modal").classList.remove("hidden");
+      document.getElementById("teacher-email-input").focus();
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacher-modal").classList.add("hidden");
+    }
+
+    function initTeacherTriggers() {
+      // Restore tab-only session
+      if (sessionStorage.getItem(TEACHER_SESSION_KEY) === "1") {
+        isTeacherUnlocked = true;
+        updateTeacherUI();
+      }
+
+      // Trigger 1: ?teacher=1 URL parameter
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("teacher") === "1") {
+        openTeacherModal();
+      }
+
+      // Trigger 2: 5 clicks on submarine brand within 3 seconds
+      let brandClicks = [];
+      document.getElementById("btn-home-brand").addEventListener("click", () => {
+        const now = Date.now();
+        brandClicks = brandClicks.filter(t => now - t < 3000);
+        brandClicks.push(now);
+        if (brandClicks.length >= 5) {
+          brandClicks = [];
+          openTeacherModal();
+        }
+      });
+
+      // Trigger 3: Ctrl+Shift+T or Cmd+Shift+T
+      window.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "t") {
+          e.preventDefault();
+          openTeacherModal();
+        }
+      });
+
+      // Trigger 4: Automatic Parent Auth via postMessage from IterātED
+      window.addEventListener("message", event => {
+        if (event.origin !== TEACHER_CONFIG.parentOrigin) return;
+        const d = event.data;
+        if (!d || typeof d !== "object") return;
+        const email = (d.email || (d.user && d.user.email) || "").trim().toLowerCase();
+        if (email && email === TEACHER_CONFIG.allowedEmail.toLowerCase()) {
+          unlockTeacherMode("IterātED Auth");
+        }
+      });
+
+      // Modal form submit
+      document.getElementById("teacher-login-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const email = document.getElementById("teacher-email-input").value.trim().toLowerCase();
+        const pass = document.getElementById("teacher-pass-input").value;
+        if (email === TEACHER_CONFIG.allowedEmail.toLowerCase() && pass === TEACHER_CONFIG.passcode) {
+          unlockTeacherMode("Passcode");
+        } else {
+          SoundFX.buzz();
+          document.getElementById("teacher-login-err").textContent = "Invalid teacher email or passcode.";
+        }
+      });
+
+      document.getElementById("btn-modal-close").addEventListener("click", closeTeacherModal);
+    }
+
     /*************************************************************************
      * 7. UI HELPERS & BACKGROUND OCEAN CANVAS
      *************************************************************************/
+    let toastTimer = null;
     function showToast(msg) {
-      const container = document.getElementById("toast-container");
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transition = "opacity 0.3s ease";
-        setTimeout(() => el.remove(), 300);
-      }, 3200);
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function switchView(viewId) {
-      ["view-home", "view-play", "view-host", "view-log", "view-studio"].forEach(id => {
+      ["view-home", "view-teacher", "view-play", "view-host", "view-log", "view-studio"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
-      document.getElementById("btn-exit-home").classList.toggle("hidden", viewId === "view-home");
+      document.getElementById("btn-exit-home").classList.toggle("hidden", viewId === "view-home" || viewId === "view-teacher");
     }
 
     function updateDepthVisuals(depthMeters) {
-      const clamped = Math.max(0, Math.min(7000, depthMeters));
-      const pct = (clamped / 7000) * 100;
-      const zone = getOceanZone(clamped);
+      const pct = Math.max(0, Math.min(88, (depthMeters / 7000) * 88));
+      document.getElementById("sub-sprite").style.top = `${pct}%`;
+      document.getElementById("gauge-meters").textContent = `${depthMeters.toLocaleString()} m`;
+      document.getElementById("gauge-zone").innerHTML = getOceanZone(depthMeters).replace(" ", "<br>");
 
-      document.getElementById("depth-meters-text").textContent = `${clamped.toLocaleString()} m`;
-      document.getElementById("depth-zone-text").textContent = zone;
-
-      const marker = document.getElementById("sub-marker");
-      if (window.innerWidth <= 820) {
-        marker.style.left = `${Math.max(6, Math.min(94, pct))}%`;
-      } else {
-        marker.style.top = `${Math.max(5, Math.min(95, pct))}%`;
-        marker.style.left = "50%";
-      }
-
-      // Shift ocean background deeper as submarine descends
-      const ratio = clamped / 7000;
-      const topL = Math.round(16 - ratio * 12);
-      const midL = Math.round(10 - ratio * 7);
-      document.body.style.background = `linear-gradient(180deg, hsl(208, 82%, ${topL}%) 0%, hsl(212, 85%, ${midL}%) 50%, #01050c 100%)`;
+      // Deepen ocean gradient as submarine descends
+      const ratio = Math.min(1, depthMeters / 6000);
+      const topR = Math.round(7 - ratio * 6);
+      const topG = Math.round(59 - ratio * 48);
+      const topB = Math.round(102 - ratio * 74);
+      document.documentElement.style.setProperty("--bg-top", `rgb(${topR}, ${topG}, ${topB})`);
     }
 
-    // Lightweight Pixel Bubble & Bioluminescence Canvas
     function initOceanCanvas() {
       const canvas = document.getElementById("ocean-canvas");
       const ctx = canvas.getContext("2d");
       let w = 0, h = 0;
-      const particles = [];
+      const bubbles = [];
 
       function resize() {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
       }
-      resize();
       window.addEventListener("resize", resize);
+      resize();
 
       for (let i = 0; i < 42; i++) {
-        particles.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          size: Math.random() < 0.65 ? 4 : 6,
-          speed: 0.25 + Math.random() * 0.7,
-          glow: Math.random() < 0.35
+        bubbles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.5 + Math.random() * 4,
+          vy: 0.35 + Math.random() * 0.9,
+          vx: (Math.random() - 0.5) * 0.3,
+          alpha: 0.12 + Math.random() * 0.3
         });
       }
 
       function animate() {
         ctx.clearRect(0, 0, w, h);
-        for (const p of particles) {
-          p.y -= p.speed;
-          if (p.y < -10) {
-            p.y = h + 10;
-            p.x = Math.random() * w;
+        for (const b of bubbles) {
+          b.y -= b.vy;
+          b.x += b.vx;
+          if (b.y < -10) {
+            b.y = h + 10;
+            b.x = Math.random() * w;
           }
-          ctx.fillStyle = p.glow ? "rgba(34, 211, 238, 0.28)" : "rgba(186, 230, 253, 0.16)";
-          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(125, 211, 252, ${b.alpha})`;
+          ctx.fill();
         }
         requestAnimationFrame(animate);
       }
@@ -1671,12 +1802,10 @@
     }
 
     /*************************************************************************
-     * 8. GAME STATE & SOLO / LIVE STUDENT ENGINE
+     * 8. CORE GAMEPLAY ENGINE (LIVE JOIN & TEACHER PREVIEW)
      *************************************************************************/
-    const ROUND_SECONDS = 25;
-
     const state = {
-      mode: "solo", // "solo" | "live-join" | "live-host"
+      mode: "live-join", // "preview" | "live-join" | "live-host"
       studentName: "Diver",
       roomCode: "",
       pack: null,
@@ -1688,23 +1817,27 @@
       timeLeft: ROUND_SECONDS,
       logEntries: [],
       lastPayload: null,
-      classAverageScore: null
+      classAverageScore: null,
+      classRank: null,
+      classSize: null
     };
 
-    function startSoloDive() {
-      const name = document.getElementById("solo-name").value.trim() || "Student Diver";
-      const packId = document.getElementById("solo-pack").value;
+    function startTeacherPreview() {
+      if (!isTeacherUnlocked) return;
+      const packId = document.getElementById("preview-pack").value;
       const pack = allPacks.find(p => p.id === packId) || allPacks[0];
 
-      state.mode = "solo";
-      state.studentName = name;
-      state.roomCode = "SOLO";
+      state.mode = "preview";
+      state.studentName = "Teacher Preview";
+      state.roomCode = "PREVIEW";
       state.pack = pack;
       state.roundIdx = 0;
       state.totalScore = 0;
       state.totalDepth = 0;
       state.logEntries = [];
       state.classAverageScore = null;
+      state.classRank = null;
+      state.classSize = null;
 
       document.getElementById("live-wait-box").classList.add("hidden");
       document.getElementById("active-prompt-area").classList.remove("hidden");
@@ -1721,47 +1854,44 @@
       state.timeLeft = ROUND_SECONDS;
 
       const promptObj = state.pack.prompts[idx];
-      document.getElementById("play-round-pill").textContent = `ROUND ${idx + 1} / ${state.pack.prompts.length}`;
-      document.getElementById("play-pack-pill").textContent = state.pack.title;
-      document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
-
       document.getElementById("live-wait-box").classList.add("hidden");
       document.getElementById("active-prompt-area").classList.remove("hidden");
       document.getElementById("reveal-card").classList.add("hidden");
 
+      document.getElementById("play-round-pill").textContent = `ROUND ${idx + 1} / ${state.pack.prompts.length}`;
+      document.getElementById("play-pack-pill").textContent = state.mode === "preview" ? `★ PREVIEW: ${state.pack.title}` : state.pack.title;
+      document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
       document.getElementById("prompt-text").textContent = promptObj.prompt;
+
       const input = document.getElementById("guess-input");
+      const btn = document.getElementById("btn-submit-guess");
       input.value = "";
       input.disabled = false;
-      document.getElementById("btn-submit-guess").disabled = false;
+      btn.disabled = false;
       document.getElementById("guess-feedback").textContent = "";
       input.focus();
 
-      updateTimerUI(ROUND_SECONDS);
-      const startTime = performance.now();
-
+      updateTimerUI();
       state.timerId = setInterval(() => {
-        const elapsed = (performance.now() - startTime) / 1000;
-        const remaining = Math.max(0, ROUND_SECONDS - elapsed);
-        const prevSec = Math.ceil(state.timeLeft);
-        state.timeLeft = remaining;
-        updateTimerUI(remaining);
-
-        if (Math.ceil(remaining) < prevSec && remaining <= 5 && remaining > 0) {
-          SoundFX.tick();
+        state.timeLeft -= 1;
+        updateTimerUI();
+        if (state.timeLeft <= 5 && state.timeLeft > 0) SoundFX.tick();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          finishRound(null, "(Time Expired)");
         }
-        if (remaining <= 0) {
-          finishRound(null, "");
-        }
-      }, 80);
+      }, 1000);
     }
 
-    function updateTimerUI(remaining) {
-      const pct = Math.max(0, (remaining / ROUND_SECONDS) * 100);
-      document.getElementById("timer-text").textContent = `${remaining.toFixed(1)}s`;
-      const bar = document.getElementById("timer-bar-fill");
+    function updateTimerUI() {
+      const pct = Math.max(0, (state.timeLeft / ROUND_SECONDS) * 100);
+      const bar = document.getElementById("timer-bar");
+      const txt = document.getElementById("timer-text");
       bar.style.width = `${pct}%`;
-      bar.classList.toggle("danger", remaining <= 6);
+      txt.textContent = `${state.timeLeft}s`;
+      bar.classList.toggle("warn", state.timeLeft <= 10 && state.timeLeft > 5);
+      bar.classList.toggle("danger", state.timeLeft <= 5);
+      txt.style.color = state.timeLeft <= 5 ? "var(--accent-coral)" : (state.timeLeft <= 10 ? "var(--accent-gold)" : "var(--accent-mint)");
     }
 
     function handleGuessSubmit(e) {
@@ -1769,79 +1899,75 @@
       if (!state.roundActive) return;
 
       const input = document.getElementById("guess-input");
-      const rawGuess = input.value.trim();
-      if (!rawGuess) return;
+      const raw = input.value.trim();
+      const fb = document.getElementById("guess-feedback");
+      if (!raw) return;
 
       const promptObj = state.pack.prompts[state.roundIdx];
-      const match = checkAnswerAgainstPrompt(rawGuess, promptObj);
+      const match = evaluateGuess(raw, promptObj);
 
       if (!match) {
         SoundFX.buzz();
-        const fb = document.getElementById("guess-feedback");
-        fb.textContent = "Not in database — try again!";
         fb.className = "feedback-msg feedback-err";
-        input.classList.remove("shake");
-        void input.offsetWidth;
-        input.classList.add("shake");
+        fb.textContent = `"${raw}" isn't in this category's database — try another guess!`;
         input.select();
         return;
       }
 
-      finishRound(match, rawGuess);
+      clearInterval(state.timerId);
+      finishRound(match, raw);
     }
 
     function finishRound(match, rawGuess) {
-      if (!state.roundActive) return;
       state.roundActive = false;
-      clearInterval(state.timerId);
-
-      const input = document.getElementById("guess-input");
-      input.disabled = true;
+      document.getElementById("guess-input").disabled = true;
       document.getElementById("btn-submit-guess").disabled = true;
+      document.getElementById("guess-feedback").textContent = "";
 
       const promptObj = state.pack.prompts[state.roundIdx];
-      const tier = match ? TIERS[match.tierKey] : TIERS.miss;
-      const secsLeft = Number(state.timeLeft.toFixed(1));
+      const tier = match ? match.tier : TIERS[0];
+      const pts = tier.points;
+      const depthAdded = tier.depth;
+      const displayAnswer = match ? match.canonical : rawGuess;
 
-      state.totalScore += tier.points;
-      state.totalDepth += tier.depth;
+      state.totalScore += pts;
+      state.totalDepth += depthAdded;
+      updateDepthVisuals(state.totalDepth);
+      SoundFX.score(pts);
 
+      document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
+
+      const examples = getKrillionExamples(promptObj);
       const entry = {
         round: state.roundIdx + 1,
         prompt: promptObj.prompt,
-        guess: rawGuess || "(Time Expired)",
-        matchedAnswer: match ? match.canonical : "—",
+        guess: displayAnswer,
         tier: tier.name,
-        points: tier.points,
-        depthMeters: tier.depth,
-        secondsRemaining: secsLeft,
-        examples: getKrillionExamples(promptObj, 3)
+        points: pts,
+        depthMeters: depthAdded,
+        examples
       };
       state.logEntries.push(entry);
 
-      // Update UI & Submarine Descent
-      document.getElementById("play-score-pill").textContent = `${state.totalScore} PTS (${state.totalDepth.toLocaleString()} m)`;
-      updateDepthVisuals(state.totalDepth);
-      SoundFX.tierReveal(tier.key);
-
-      // Populate Reveal Card
       const badge = document.getElementById("reveal-tier-badge");
-      badge.textContent = tier.name;
-      badge.style.background = tier.color;
-      badge.style.color = (tier.key === "rare" || tier.key === "deep" || tier.key === "miss") ? "#fff" : "#05101c";
+      badge.textContent = tier.name.toUpperCase();
+      badge.style.color = tier.color;
+      badge.style.background = tier.bg;
 
-      document.getElementById("reveal-answer-text").textContent = match ? `Matched: ${match.canonical}` : "Time's Up! No Valid Answer";
-      document.getElementById("reveal-points-text").textContent = `+${tier.points} pts • +${tier.depth.toLocaleString()} m`;
-      document.getElementById("reveal-clever-callout").classList.toggle("hidden", tier.key !== "clever");
-      document.getElementById("reveal-examples").innerHTML = `<strong>100-pt Krillion Gems:</strong> ${entry.examples.join(" • ")}`;
+      document.getElementById("reveal-answer-line").textContent =
+        match ? `Accepted: "${match.canonical}"` : "No valid answer before time ran out.";
+      document.getElementById("reveal-points-line").textContent =
+        `+${pts} Points  •  Submarine descended +${depthAdded.toLocaleString()} m`;
+      document.getElementById("reveal-krillion-hints").innerHTML =
+        `<strong>100-pt "One in a Krillion" Examples:</strong> ${escapeHtml(examples.join(", "))}`;
 
       const isLast = state.roundIdx >= state.pack.prompts.length - 1;
       const nextBtn = document.getElementById("btn-next-round");
       const liveWait = document.getElementById("live-next-wait");
 
-      if (state.mode === "solo") {
+      if (state.mode === "preview") {
         nextBtn.classList.remove("hidden");
-        nextBtn.textContent = isLast ? "View Dive Log →" : "Next Dive →";
+        nextBtn.textContent = isLast ? "View Preview Log →" : "Next Dive →";
         liveWait.classList.add("hidden");
       } else {
         nextBtn.classList.add("hidden");
@@ -1864,6 +1990,14 @@
       document.getElementById("log-total-score").textContent = `${state.totalScore} / 700 PTS`;
       document.getElementById("log-total-depth").textContent = `${state.totalDepth.toLocaleString()} m`;
       document.getElementById("log-zone-reached").textContent = zone;
+
+      const classRankPill = document.getElementById("log-class-rank");
+      if (state.classRank && state.classSize) {
+        classRankPill.textContent = `Class Rank: #${state.classRank} / ${state.classSize}`;
+        classRankPill.classList.remove("hidden");
+      } else {
+        classRankPill.classList.add("hidden");
+      }
 
       // Distribution marker
       const youPct = Math.max(2, Math.min(98, (state.totalScore / 700) * 100));
@@ -1892,60 +2026,59 @@
         tbody.appendChild(tr);
       });
 
-      // Build & Send IterātED Payload
-      const simData = {
-        studentName: state.studentName,
-        packTitle: state.pack.title,
-        mode: state.mode,
-        roomCode: state.roomCode,
-        totalScore: state.totalScore,
-        depthMeters: state.totalDepth,
-        rankTitle: rank,
-        promptsHit: state.logEntries.filter(e => e.points > 0).length,
-        dataTable: state.logEntries.map(e => ({
-          round: e.round,
-          prompt: e.prompt,
-          guess: e.guess,
-          matchedAnswer: e.matchedAnswer,
-          tier: e.tier,
-          points: e.points,
-          depthMeters: e.depthMeters,
-          secondsRemaining: e.secondsRemaining
-        }))
-      };
+      const isPreview = state.mode === "preview";
+      document.getElementById("btn-play-again").classList.toggle("hidden", !isPreview);
+      document.getElementById("iterated-box").classList.toggle("hidden", isPreview);
 
-      state.lastPayload = simData;
-      document.getElementById("iterated-payload-pre").textContent = JSON.stringify(simData, null, 2);
-      submitSimulation(simData);
-      document.getElementById("iterated-status").textContent = "✓ Results sent to IterātED";
-    }
+      if (!isPreview) {
+        const simData = {
+          studentName: state.studentName,
+          roomCode: state.roomCode,
+          packTitle: state.pack.title,
+          totalScore: state.totalScore,
+          totalDepthMeters: state.totalDepth,
+          rankTitle: rank,
+          classRank: state.classRank || 1,
+          classSize: state.classSize || 1,
+          dataTable: state.logEntries.map(e => ({
+            round: e.round,
+            prompt: e.prompt,
+            guess: e.guess,
+            tier: e.tier,
+            points: e.points,
+            depthMeters: e.depthMeters
+          }))
+        };
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+        state.lastPayload = simData;
+        document.getElementById("iterated-payload-pre").textContent = JSON.stringify(simData, null, 2);
+        submitSimulation(simData);
+        document.getElementById("iterated-status").textContent = "✓ Progress Sent to IterātED";
+      }
     }
 
     /*************************************************************************
      * 9. LIVE CLASSROOM MULTIPLAYER (PEERJS WEBRTC — NO FIREBASE)
      *************************************************************************/
-    const PEER_PREFIX = "KRIL-";
+    const PEER_PREFIX = "krillion-wams-";
     let peer = null;
     let hostConns = new Map(); // peerId -> { conn, name, score, depth, lastTier }
     let studentConn = null;
-    let hostTimerId = null;
     let hostRoundIdx = -1;
+    let hostTimerId = null;
 
     function destroyPeer() {
       clearInterval(hostTimerId);
-      if (studentConn) { try { studentConn.close(); } catch (e) {} studentConn = null; }
-      hostConns.forEach(p => { try { p.conn.close(); } catch (e) {} });
       hostConns.clear();
-      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      studentConn = null;
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+        peer = null;
+      }
     }
 
     function generateRoomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
       let code = "";
       for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
       return code;
@@ -1953,8 +2086,9 @@
 
     // --- HOST (TEACHER) ---
     function startHostLive() {
+      if (!isTeacherUnlocked) return;
       if (typeof Peer === "undefined") {
-        showToast("PeerJS is unavailable (offline or blocked). Solo Mode works offline!");
+        showToast("PeerJS is unavailable (offline or blocked).");
         return;
       }
       destroyPeer();
@@ -1973,6 +2107,7 @@
       document.getElementById("host-prompt-banner").classList.add("hidden");
       document.getElementById("btn-host-start").classList.remove("hidden");
       document.getElementById("btn-host-next").classList.add("hidden");
+      document.getElementById("btn-host-csv").classList.add("hidden");
       renderHostLeaderboard();
       switchView("view-host");
 
@@ -1981,6 +2116,7 @@
         SoundFX.sonar();
         showToast(`Live Room ${code} is open!`);
       });
+
       peer.on("connection", conn => {
         conn.on("data", data => {
           if (data.type === "JOIN") {
@@ -1991,10 +2127,12 @@
               depth: 0,
               lastTier: "Ready"
             });
-            conn.send({ type: "WELCOME", pack: state.pack, roomCode: code });
-            SoundFX.bubble();
+            conn.send({ type: "WELCOME", pack: state.pack });
+            if (hostRoundIdx >= 0) {
+              conn.send({ type: "START_ROUND", roundIdx: hostRoundIdx });
+            }
             renderHostLeaderboard();
-          } else if (data.type === "ROUND_RESULT") {
+          } else if (data.type === "PROGRESS") {
             const p = hostConns.get(conn.peer);
             if (p) {
               p.score = data.totalScore;
@@ -2009,51 +2147,41 @@
           renderHostLeaderboard();
         });
       });
-      peer.on("error", err => {
-        showToast("Live room error: " + (err.type || err.message));
-      });
-    }
 
-    function broadcastToStudents(payload) {
-      hostConns.forEach(p => {
-        if (p.conn && p.conn.open) p.conn.send(payload);
+      peer.on("error", err => {
+        console.warn("Host Peer error:", err);
+        showToast("Connection warning: check school firewall/WebRTC.");
       });
     }
 
     function hostLaunchRound(idx) {
-      clearInterval(hostTimerId);
       hostRoundIdx = idx;
       const promptObj = state.pack.prompts[idx];
 
       document.getElementById("btn-host-start").classList.add("hidden");
-      document.getElementById("btn-host-next").classList.remove("hidden");
-      document.getElementById("btn-host-next").textContent =
-        idx >= state.pack.prompts.length - 1 ? "Finish & Send Logs →" : "Next Prompt →";
+      const nextBtn = document.getElementById("btn-host-next");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = idx >= state.pack.prompts.length - 1 ? "Finish & Send Dive Logs" : "Next Prompt →";
 
       document.getElementById("host-prompt-banner").classList.remove("hidden");
-      document.getElementById("host-round-pill").textContent = `ROUND ${idx + 1} / ${state.pack.prompts.length}`;
+      document.getElementById("host-round-label").textContent = `ROUND ${idx + 1} / ${state.pack.prompts.length}`;
       document.getElementById("host-prompt-text").textContent = promptObj.prompt;
-      document.getElementById("host-krillion-reveal").classList.add("hidden");
 
-      broadcastToStudents({ type: "START_ROUND", roundIdx: idx });
+      hostConns.forEach(p => {
+        p.lastTier = "Thinking...";
+        if (p.conn && p.conn.open) p.conn.send({ type: "START_ROUND", roundIdx: idx });
+      });
+      renderHostLeaderboard();
       SoundFX.sonar();
 
-      const startTime = performance.now();
+      clearInterval(hostTimerId);
+      let left = ROUND_SECONDS;
+      document.getElementById("host-timer-label").textContent = `${left}s`;
       hostTimerId = setInterval(() => {
-        const remaining = Math.max(0, ROUND_SECONDS - (performance.now() - startTime) / 1000);
-        document.getElementById("host-timer-text").textContent = `${remaining.toFixed(1)}s`;
-        const bar = document.getElementById("host-timer-bar");
-        bar.style.width = `${(remaining / ROUND_SECONDS) * 100}%`;
-        bar.classList.toggle("danger", remaining <= 6);
-
-        if (remaining <= 0) {
-          clearInterval(hostTimerId);
-          const gems = getKrillionExamples(promptObj, 3).join(" • ");
-          const rev = document.getElementById("host-krillion-reveal");
-          rev.textContent = `Time's Up! 100-pt Krillion Gems: ${gems}`;
-          rev.classList.remove("hidden");
-        }
-      }, 100);
+        left -= 1;
+        document.getElementById("host-timer-label").textContent = left > 0 ? `${left}s` : "TIME!";
+        if (left <= 0) clearInterval(hostTimerId);
+      }, 1000);
     }
 
     function hostNextStep() {
@@ -2061,48 +2189,81 @@
         hostLaunchRound(hostRoundIdx + 1);
       } else {
         clearInterval(hostTimerId);
-        const players = Array.from(hostConns.values());
+        const players = Array.from(hostConns.values()).sort((a, b) => b.score - a.score);
         const avg = players.length
           ? players.reduce((s, p) => s + p.score, 0) / players.length
           : 0;
-        broadcastToStudents({ type: "END_GAME", classAverageScore: avg });
+        players.forEach((p, idx) => {
+          if (p.conn && p.conn.open) {
+            p.conn.send({
+              type: "END_GAME",
+              classAverageScore: avg,
+              classRank: idx + 1,
+              classSize: players.length
+            });
+          }
+        });
         showToast("Final Dive Logs sent to all student devices!");
         document.getElementById("btn-host-next").classList.add("hidden");
+        document.getElementById("btn-host-csv").classList.remove("hidden");
       }
+    }
+
+    function exportHostCsv() {
+      const players = Array.from(hostConns.values()).sort((a, b) => b.score - a.score);
+      const rows = [["Rank", "Student Name", "Score", "Depth (m)", "Ocean Zone", "Overall Rank"]];
+      players.forEach((p, i) => {
+        rows.push([
+          i + 1,
+          `"${String(p.name).replace(/"/g, '""')}"`,
+          p.score,
+          p.depth,
+          getOceanZone(p.depth),
+          getOverallRank(p.score)
+        ]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `krillion-${state.roomCode}-results.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported class leaderboard CSV!");
     }
 
     function renderHostLeaderboard() {
-      const container = document.getElementById("host-leaderboard");
-      const players = Array.from(hostConns.values()).sort((a, b) => b.depth - a.depth);
+      const list = document.getElementById("host-leaderboard");
+      const players = Array.from(hostConns.values()).sort((a, b) => b.score - a.score);
       document.getElementById("host-player-count").textContent = `${players.length} Diver${players.length === 1 ? "" : "s"} Connected`;
 
-      if (!players.length) {
-        container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-dim);font-size:0.85rem;">Waiting for students to join with Room Code <strong>${state.roomCode}</strong>...</div>`;
+      if (players.length === 0) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:24px;font-size:0.86rem;">Waiting for students to join with the 4-letter Room Code above...</div>`;
         return;
       }
 
-      container.innerHTML = players.map((p, i) => {
-        const pct = Math.min(100, (p.depth / 7000) * 100);
-        return `
-          <div class="lb-row">
-            <div class="pixel-font" style="color:${i === 0 ? "var(--accent-gold)" : "var(--accent-cyan)"};font-size:0.8rem;">#${i + 1}</div>
-            <div>
-              <div style="font-weight:700;">${escapeHtml(p.name)}</div>
-              <div style="font-size:0.7rem;color:var(--text-dim);">${escapeHtml(p.lastTier)}</div>
-            </div>
-            <div class="lb-bar-wrap">
-              <div class="lb-bar-fill" style="width:${pct}%;"></div>
-            </div>
-            <div style="text-align:right;font-weight:700;color:var(--accent-gold);">${p.depth.toLocaleString()} m</div>
+      list.innerHTML = "";
+      players.forEach((p, i) => {
+        const pct = Math.min(100, Math.round((p.depth / 7000) * 100));
+        const row = document.createElement("div");
+        row.className = "lb-row";
+        row.innerHTML = `
+          <div class="lb-top">
+            <div><strong>#${i + 1} ${escapeHtml(p.name)}</strong> <span style="color:var(--text-dim);font-size:0.76rem;">(${escapeHtml(p.lastTier)})</span></div>
+            <div style="color:var(--accent-gold);font-weight:700;">${p.score} pts • ${p.depth.toLocaleString()} m</div>
           </div>
+          <div class="lb-bar-bg"><div class="lb-bar-fill" style="width:${Math.max(2, pct)}%;"></div></div>
         `;
-      }).join("");
+        list.appendChild(row);
+      });
     }
 
     // --- STUDENT (LIVE JOIN) ---
-    function joinLiveClass() {
+    function joinLiveClass(e) {
+      if (e) e.preventDefault();
       if (typeof Peer === "undefined") {
-        showToast("PeerJS is unavailable. Try Solo Dive!");
+        showToast("PeerJS is unavailable. Check your internet connection.");
         return;
       }
       const name = document.getElementById("join-name").value.trim() || "Student Diver";
@@ -2120,6 +2281,8 @@
       state.totalDepth = 0;
       state.logEntries = [];
       state.classAverageScore = null;
+      state.classRank = null;
+      state.classSize = null;
 
       switchView("view-play");
       updateDepthVisuals(0);
@@ -2145,23 +2308,26 @@
             startRound(data.roundIdx);
           } else if (data.type === "END_GAME") {
             state.classAverageScore = data.classAverageScore;
+            state.classRank = data.classRank || null;
+            state.classSize = data.classSize || null;
             showDiveLog();
           }
         });
         studentConn.on("close", () => {
-          showToast("Disconnected from teacher room.");
+          showToast("Disconnected from live room.");
         });
       });
+
       peer.on("error", err => {
-        showToast("Could not connect to Room " + code + ". Check code & try again.");
-        document.getElementById("live-wait-msg").textContent = "Connection failed. Check the Room Code or ask your teacher.";
+        console.warn("Student Peer error:", err);
+        document.getElementById("live-wait-msg").textContent = "Could not find that Room Code. Check the 4 letters on the board and try again.";
       });
     }
 
     function sendStudentProgressToHost(entry) {
       if (studentConn && studentConn.open) {
         studentConn.send({
-          type: "ROUND_RESULT",
+          type: "PROGRESS",
           totalScore: state.totalScore,
           totalDepth: state.totalDepth,
           tier: entry.tier,
@@ -2171,11 +2337,12 @@
     }
 
     /*************************************************************************
-     * 10. TEACHER CATEGORY STUDIO (CREATE / EDIT / IMPORT / EXPORT JSON)
+     * 10. TEACHER CATEGORY STUDIO (CREATE, EDIT, IMPORT/EXPORT JSON)
      *************************************************************************/
     let studioEditingPack = null;
 
     function openTeacherStudio() {
+      if (!isTeacherUnlocked) return;
       switchView("view-studio");
       const sel = document.getElementById("studio-load-select");
       loadPackIntoStudio(sel.value || allPacks[0].id);
@@ -2184,75 +2351,156 @@
     function loadPackIntoStudio(packId) {
       const found = allPacks.find(p => p.id === packId) || allPacks[0];
       studioEditingPack = JSON.parse(JSON.stringify(found));
-      renderStudioForm();
+      document.getElementById("studio-pack-title").value = studioEditingPack.title;
+      document.getElementById("btn-studio-delete").classList.toggle("hidden", !!studioEditingPack.builtin);
+      renderStudioPrompts();
     }
 
-    function createBlankStudioPack() {
+    function createBlankPackInStudio() {
       studioEditingPack = {
         id: "custom-" + Date.now(),
-        title: "New Science Pack",
+        title: "New Physical Science Pack",
+        builtin: false,
         prompts: Array.from({ length: 7 }, (_, i) => ({
           prompt: `Prompt ${i + 1}: Name a ...`,
-          tiers: { plankton: [], clever: [], schooler: [], rare: [], deep: [], krillion: [] }
+          tiers: { 10: [], 15: [], 30: [], 60: [], 85: [], 100: [] }
         }))
       };
-      renderStudioForm();
-      showToast("Created a blank 7-prompt pack!");
+      document.getElementById("studio-pack-title").value = studioEditingPack.title;
+      document.getElementById("btn-studio-delete").classList.add("hidden");
+      renderStudioPrompts();
+      showToast("Created blank 7-prompt pack template.");
     }
 
-    function renderStudioForm() {
-      document.getElementById("studio-pack-title").value = studioEditingPack.title;
+    function renderStudioPrompts() {
       const container = document.getElementById("studio-prompts-container");
       container.innerHTML = "";
+      const tierMeta = [
+        [10, "Plankton (10 pts)"],
+        [15, "Too Clever (15 pts)"],
+        [30, "Schooler (30 pts)"],
+        [60, "Rare (60 pts)"],
+        [85, "Deep Cut (85 pts)"],
+        [100, "One in a Krillion (100 pts)"]
+      ];
 
       studioEditingPack.prompts.forEach((p, idx) => {
         const card = document.createElement("div");
         card.className = "studio-prompt-card";
+
+        let tiersHtml = "";
+        tierMeta.forEach(([pts, labelText]) => {
+          const val = (p.tiers[pts] || []).join(", ");
+          tiersHtml += `
+            <div>
+              <label>${labelText}</label>
+              <textarea rows="2" data-pidx="${idx}" data-tier="${pts}">${escapeHtml(val)}</textarea>
+            </div>
+          `;
+        });
+
         card.innerHTML = `
           <label>Prompt ${idx + 1}</label>
-          <input type="text" data-pidx="${idx}" class="studio-prompt-input" value="${escapeHtml(p.prompt)}" />
-          <div class="studio-tier-grid">
-            ${TIER_ORDER.map(tk => `
-              <div>
-                <label style="color:${TIERS[tk].color};">${TIERS[tk].name} (${TIERS[tk].points} pts)</label>
-                <textarea rows="2" data-pidx="${idx}" data-tier="${tk}" class="studio-tier-input" placeholder="Answer|alias1, Answer 2">${escapeHtml((p.tiers[tk] || []).join(", "))}</textarea>
-              </div>
-            `).join("")}
-          </div>
+          <input type="text" data-pidx="${idx}" data-field="prompt" value="${escapeHtml(p.prompt)}" />
+          <div class="tier-grid">${tiersHtml}</div>
         `;
         container.appendChild(card);
       });
     }
 
-    function readStudioFormIntoPack() {
-      const title = document.getElementById("studio-pack-title").value.trim() || "Untitled Pack";
-      const isDefault = DEFAULT_PACKS.some(p => p.id === studioEditingPack.id);
-      const id = isDefault ? ("custom-" + Date.now()) : studioEditingPack.id;
+    function collectStudioPack() {
+      const title = document.getElementById("studio-pack-title").value.trim() || "Untitled Science Pack";
+      const isBuiltin = !!studioEditingPack.builtin;
+      const newPack = {
+        id: isBuiltin ? ("custom-" + Date.now()) : studioEditingPack.id,
+        title: isBuiltin ? (title.includes("(Custom)") ? title : `${title} (Custom)`) : title,
+        builtin: false,
+        prompts: studioEditingPack.prompts.map((p, idx) => {
+          const promptInput = document.querySelector(`input[data-pidx="${idx}"][data-field="prompt"]`);
+          const tiers = {};
+          [10, 15, 30, 60, 85, 100].forEach(pts => {
+            const ta = document.querySelector(`textarea[data-pidx="${idx}"][data-tier="${pts}"]`);
+            tiers[pts] = (ta ? ta.value : "")
+              .split(",")
+              .map(s => s.trim())
+              .filter(Boolean);
+          });
+          return {
+            prompt: promptInput ? promptInput.value.trim() : p.prompt,
+            tiers
+          };
+        })
+      };
+      return newPack;
+    }
 
-      const prompts = [];
-      for (let i = 0; i < studioEditingPack.prompts.length; i++) {
-        const pInput = document.querySelector(`.studio-prompt-input[data-pidx="${i}"]`);
-        const tiers = {};
-        TIER_ORDER.forEach(tk => {
-          const tInput = document.querySelector(`.studio-tier-input[data-pidx="${i}"][data-tier="${tk}"]`);
-          tiers[tk] = (tInput ? tInput.value : "")
-            .split(",")
-            .map(s => s.trim())
-            .filter(Boolean);
-        });
-        prompts.push({ prompt: pInput ? pInput.value.trim() : "", tiers });
-      }
-      return { id, title, prompts };
+    function saveStudioPack() {
+      const pack = collectStudioPack();
+      const idx = allPacks.findIndex(p => p.id === pack.id);
+      if (idx >= 0) allPacks[idx] = pack;
+      else allPacks.push(pack);
+
+      saveCustomPacksToStorage();
+      populatePackDropdowns();
+      document.getElementById("studio-load-select").value = pack.id;
+      loadPackIntoStudio(pack.id);
+      showToast(`Saved "${pack.title}"!`);
+    }
+
+    function deleteStudioPack() {
+      if (!studioEditingPack || studioEditingPack.builtin) return;
+      allPacks = allPacks.filter(p => p.id !== studioEditingPack.id);
+      saveCustomPacksToStorage();
+      populatePackDropdowns();
+      loadPackIntoStudio(allPacks[0].id);
+      showToast("Custom pack deleted.");
+    }
+
+    function exportStudioJson() {
+      const pack = collectStudioPack();
+      const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${pack.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported pack JSON! Commit it to your GitHub repo to share.");
+    }
+
+    function handleImportJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data.title || !Array.isArray(data.prompts)) throw new Error("Invalid format");
+          data.id = "custom-" + Date.now();
+          data.builtin = false;
+          allPacks.push(data);
+          saveCustomPacksToStorage();
+          populatePackDropdowns();
+          document.getElementById("studio-load-select").value = data.id;
+          loadPackIntoStudio(data.id);
+          showToast(`Imported "${data.title}"!`);
+        } catch (err) {
+          showToast("Invalid JSON pack file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
     }
 
     /*************************************************************************
-     * 11. EVENT LISTENERS & INITIALIZATION
+     * 11. INITIALIZATION & EVENT WIRING
      *************************************************************************/
     window.onload = function () {
       initOceanCanvas();
       loadCustomPacks();
       populatePackDropdowns();
       checkUrlPackParam();
+      initTeacherTriggers();
 
       // Top bar controls
       document.getElementById("btn-mute").addEventListener("click", () => {
@@ -2263,16 +2511,26 @@
       const goHome = () => {
         clearInterval(state.timerId);
         destroyPeer();
-        switchView("view-home");
+        switchView(isTeacherUnlocked ? "view-teacher" : "view-home");
       };
-      document.getElementById("btn-home-brand").addEventListener("click", goHome);
       document.getElementById("btn-exit-home").addEventListener("click", goHome);
       document.getElementById("btn-log-home").addEventListener("click", goHome);
       document.getElementById("btn-host-close").addEventListener("click", goHome);
 
-      // Mode buttons
-      document.getElementById("btn-start-solo").addEventListener("click", startSoloDive);
-      document.getElementById("btn-join-live").addEventListener("click", joinLiveClass);
+      // Teacher navigation controls
+      document.getElementById("btn-teacher-deck").addEventListener("click", () => {
+        if (isTeacherUnlocked) {
+          clearInterval(state.timerId);
+          destroyPeer();
+          switchView("view-teacher");
+        }
+      });
+      document.getElementById("btn-teacher-lock").addEventListener("click", lockTeacherMode);
+      document.getElementById("btn-deck-lock").addEventListener("click", lockTeacherMode);
+
+      // Student Join & Teacher Mode buttons
+      document.getElementById("student-join-form").addEventListener("submit", joinLiveClass);
+      document.getElementById("btn-start-preview").addEventListener("click", startTeacherPreview);
       document.getElementById("btn-host-live").addEventListener("click", startHostLive);
       document.getElementById("btn-studio-open").addEventListener("click", openTeacherStudio);
 
@@ -2289,64 +2547,33 @@
       // Host controls
       document.getElementById("btn-host-start").addEventListener("click", () => hostLaunchRound(0));
       document.getElementById("btn-host-next").addEventListener("click", hostNextStep);
+      document.getElementById("btn-host-csv").addEventListener("click", exportHostCsv);
 
       // Dive Log controls
       document.getElementById("btn-play-again").addEventListener("click", () => {
-        if (state.mode === "solo") startSoloDive();
+        if (state.mode === "preview") startTeacherPreview();
         else goHome();
       });
       document.getElementById("btn-resend-iterated").addEventListener("click", () => {
         if (state.lastPayload) {
           submitSimulation(state.lastPayload);
-          showToast("Resent Dive Log payload to IterātED!");
+          showToast("Resent Dive Log to IterātED!");
         }
       });
       document.getElementById("btn-toggle-payload").addEventListener("click", () => {
         document.getElementById("iterated-payload-pre").classList.toggle("hidden");
       });
 
-      // Teacher Studio controls
+      // Studio controls
       document.getElementById("studio-load-select").addEventListener("change", e => loadPackIntoStudio(e.target.value));
-      document.getElementById("btn-studio-new").addEventListener("click", createBlankStudioPack);
-      document.getElementById("btn-studio-save").addEventListener("click", () => {
-        const pack = readStudioFormIntoPack();
-        saveCustomPack(pack);
-        studioEditingPack = pack;
-        showToast(`Saved "${pack.title}" to browser storage!`);
-      });
-      document.getElementById("btn-studio-export").addEventListener("click", () => {
-        const pack = readStudioFormIntoPack();
-        const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${pack.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Exported JSON! Drop it into GitHub Pages and load via ?pack=filename.json");
-      });
+      document.getElementById("btn-studio-new").addEventListener("click", createBlankPackInStudio);
+      document.getElementById("btn-studio-save").addEventListener("click", saveStudioPack);
+      document.getElementById("btn-studio-delete").addEventListener("click", deleteStudioPack);
+      document.getElementById("btn-studio-export").addEventListener("click", exportStudioJson);
       document.getElementById("btn-studio-import").addEventListener("click", () => {
-        document.getElementById("studio-import-file").click();
+        document.getElementById("studio-file-input").click();
       });
-      document.getElementById("studio-import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const data = JSON.parse(ev.target.result);
-            if (!data.title || !Array.isArray(data.prompts)) throw new Error("Invalid format");
-            data.id = data.id || ("imported-" + Date.now());
-            studioEditingPack = data;
-            saveCustomPack(data);
-            renderStudioForm();
-            showToast(`Imported "${data.title}"!`);
-          } catch (err) {
-            showToast("Invalid JSON pack file.");
-          }
-        };
-        reader.readAsText(file);
-      });
+      document.getElementById("studio-file-input").addEventListener("change", handleImportJson);
     };
   </script>
 </body>
